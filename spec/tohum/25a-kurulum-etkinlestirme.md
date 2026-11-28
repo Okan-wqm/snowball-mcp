@@ -61,3 +61,20 @@ dokunuşudur ve sayaçta görünür.
 Bu bölümün özeti de hakem reposuna yazılır ve genesis satırına bağlanır. P1 aktarımından sonra her döngü
 kurulumun bozulmadığını `drift.check` ile doğrular; bozulmuşsa sistem sert durur ve kalkış operatörün
 döngü dışı işidir (`28`).
+
+**Aktarılmış hakemin `head_sha`'sız geri alma satırı** (rapor masası uzlaşısı (2026-11-28), seed-108; sıkılaştırma,
+hiçbir şey gevşemez). `26f:17-18` her yeni geri alma satırında olduğu gibidir: `payload {merge_sha, head_sha}`, ikisi
+de zorunlu; `head_sha`'yı isteğe bağlı yapan şema reddedildi (beyin `e1ee6a1`'in reddi durur). **Eski satır:**
+`head_sha` yazan bir hakemi kuran kabul edilmiş aktarımdan önce yazılmış `{merge_sha}` geri alma satırı yazıldığı gibi
+okunur: defter yalnız eklemedir (`01b:33`, `13:70-72`), satır onarılmaz, yeni alan yoktur; merge'ünün nöbetçisini
+bitirir (`26f:20-22`). O aktarım, defterin son genesis satırının adlandırdığı aktarım satırından
+(`import_line_sha256`) sonra başka bir `referee_tree_sha256` taşıyan ilk `setup/imports.jsonl` satırıdır, `ts` ile
+karşılaştırılır; ondan sonra yazılmış `head_sha`'sız satır uymaz. Son eski satırdan sonraki baş biçimle yargılanmaz:
+eski satır başı kimlikle adlandırmaz ve `13:50-58` olduğu gibi tutar (E637). **Oyuncağın yeni genesis'i planlıdır:**
+`head_sha` yazan hakemi kuran aktarımda (P1 aktarımı) `25a:25-33`'ün arşivi ve silmesi, sonra yeni defterin ilk
+genesis'i satır 7'deki gibi (`25a:38-39`). O zamana kadar `13` yazıldığı gibidir: `head_sha`'yı zorunlu tutan yapımın
+(beyin `0d896f0`) oyuncağın bugünkü defterini bir aktarımdan sonra `çek`'te reddetmesi `13`'ün davranışıdır, kusur
+değildir. Olgu (2026-11-28'de okundu): oyuncağın defterinde 44 `head_sha`'sız geri alma satırı vardır (satır 41–1245,
+2026-11-19 – 2026-11-28; hepsi provanın ektiği bir merge'ün geri alınması); hepsini `setup/imports.jsonl`'un ilk
+satırının (2026-11-19T08:58:57Z, beyin `b1f68c2`) aktardığı ağaç `81209a04…` yazdı, `26f:18`'in `head_sha`'sından
+(2026-11-20, seed-078) önce. Kopyanın defterinde geri alma satırı yoktur.

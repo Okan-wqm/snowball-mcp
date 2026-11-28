@@ -4,6 +4,7 @@ Tarih: 2026-10-29 · Sürüm: 2.2
 Okunma: bir sayfanın geçmişi aranırken
 Çapa: git geçmişi ve zincirdeki spec hash satırları
 
+- 2.2 (2026-11-28, E754–E756; tohum dönemi AP, seed-107 ve seed-108'e rapor masası uzlaşısı: kapalı PR'ların okuması tek yazımdır, L-AM2 daraldı, `29u`'nun sonu; aktarılmış hakemin `head_sha`'sız geri alma satırı, `25a`'nın sonu; sahibin gevşetmeme kararı): `CHANGELOG-25.md`; başında **İlk iş**.
 - 2.2 (2026-11-28, E753; tohum dönemi AO, seed-106'ya rapor masası uzlaşısı: merge indikten sonra başarısız yazım zincir kırığıdır, `28`'in sonu, L-AM1 daraldı): `CHANGELOG-24.md`; başında **İlk iş**.
 - 2.2 (2026-11-28, E751–E752; tohum dönemi AN, tohumun kendi testleri gerçek bir gecikme beklemez: `tests/no_real_delays.py`, `04`'ün sonu; seed-105'e rapor masası uzlaşısı: vakanın grubu, `26m` ve `26n` sonu): `CHANGELOG-23.md`; başında **İlk iş**.
 - 2.2 (2026-11-24, E744; tohum dönemi AL, kopya hedefin `census` vektörü: `census_copy` grubu, yeni `29zc`): `CHANGELOG-21.md`; başında **İlk iş**.
