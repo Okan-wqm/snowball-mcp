@@ -61,3 +61,20 @@ dokunuşudur ve sayaçta görünür.
 Bu bölümün özeti de hakem reposuna yazılır ve genesis satırına bağlanır. P1 aktarımından sonra her döngü
 kurulumun bozulmadığını `drift.check` ile doğrular; bozulmuşsa sistem sert durur ve kalkış operatörün
 döngü dışı işidir (`28`).
+
+**Aktarılmış hakemin `head_sha`'sız geri alma satırı** (rapor masası uzlaşısı (2026-11-28), seed-108; sıkılaştırma,
+hiçbir şey gevşemez). `26f:17-18` her yeni geri alma satırında olduğu gibidir: `payload {merge_sha, head_sha}`, ikisi
+de zorunlu; `head_sha`'yı isteğe bağlı yapan şema reddedildi (beyin `e1ee6a1`'in reddi durur). **Eski satır:**
+`head_sha` yazan bir hakemi kuran kabul edilmiş aktarımdan önce yazılmış `{merge_sha}` geri alma satırı yazıldığı gibi
+okunur: defter yalnız eklemedir (`01b:33`, `13:70-72`), satır onarılmaz, yeni alan yoktur. O aktarım, defterin son
+genesis satırının adlandırdığı aktarım satırından (`import_line_sha256`) sonra başka bir `referee_tree_sha256` taşıyan
+ilk `setup/imports.jsonl` satırıdır; eski satırın `ts`'i onunkinden kesin olarak öncedir. Böyle bir satır yoksa hiçbir
+`head_sha`'sız satır eski değildir ve uymaz; `ts`'i o satırınkine eşit ya da sonra olan da uymaz. Son eski satırdan
+sonraki baş biçimle yargılanmaz: eski satır başı kimlikle adlandırmaz ve `13:50-58` olduğu gibi tutar (E637). Bugünkü
+oyuncakta bir aktarımdan sonra `çek`'in sonucu `13`'ün zincir kırığıdır: beyin `0d896f0` onu şemayla verir; eski satır
+için şemanın yerini bu okuma alır, sonuç aynıdır, gevşetme değildir. **Oyuncağın yeni genesis'i planlıdır**, yalnız
+oyuncakta: `head_sha` yazan hakemi kuran aktarımda (P1 aktarımı) `25a:25-33`'ün arşivi (`<aktarım>` P1 aktarım
+satırının `row_hash`'idir) ve silmesi, sonra yeni defterin ilk genesis'i (`25a:38-39`); kopyaya dokunulmaz: defterinde
+geri alma satırı yoktur, dalları ne arşivlenir ne silinir. Olgu (2026-11-28): oyuncağın defterinde 44 `head_sha`'sız
+geri alma satırı vardır (satır 41–1245, hepsi provanın merge'ünü geri alır); hepsini `setup/imports.jsonl`'un ilk
+satırının (2026-11-19T08:58:57Z) aktardığı ağaç `81209a04…` yazdı, `26f:18`'in `head_sha`'sından önce.

@@ -43,3 +43,19 @@ boşaltmaz; kilit (B)'nin koştuğu aktarım satırını bağlar (E377).
 **Geçiş.** Kararın öncesinde imzalanmış bir (A) aynen geçerlidir: durumun şeması değişmez, alan okunur ve yeniden
 yargılanmaz; kararın öncesinde `changed_after_exit` ya da `referee_changed_after_exit` ile reddedilmiş bir baş yeniden
 yargılanmaz, içeriği sonraki push'la gelir.
+
+**Kapalı PR'ların okuması** (rapor masası uzlaşısı (2026-11-28), seed-107; yol ve taban kurulduğu gibi benimsendi,
+beyin `0d896f0`, bir sıkılaştırmayla). `01b:78`'in kapalı PR okuması yazarın korumasında tek GET'tir, yalnız bu
+yazımla: `GET pulls?state=closed&head=<sahip>:brain/c/<id>&base=brain/integration&per_page=100`; `<sahip>`
+yapılandırılmış reponun sahibidir (bir çatalın dalı listelenmez), `<id>` aday kimliğidir. Koruma kapalı okumayı yalnız
+baş `brain/c/<id>` ve taban `brain/integration` için kabul eder; başka sorgu, baş ya da taban reddedilir (yapım
+`brain/` altındaki her iki dalı alır: `referee/target/write.py:16-18`, `:262`). **L-AM2 daraldı** (bir sıkılaştırma,
+sahibe bildirilir): `01b:78`'in L-AM2'ye bağladığı okuma bu tek yazımdır; yazma, merge ve ref kuralı değişmez.
+L-AM2'nin `GET commits/<sha>/pulls`'u bu okuma değildir: GitHub'ın belgesine göre birleşmeden kapatılmış PR'ı
+listelemez; açık PR'ların okuması kalır (`07:78`). Sayılan öğe GitHub'ın `closed` ve `merged_at` `null` diye
+listelediği PR'dır; sayılanı olmayan tam sayfa (100) bir okuma hatasıdır, devrin kesintisi (kurulduğu gibi
+benimsendi), ret değildir; ikinci sayfa okunmaz. Kimin, ne zaman ve neden kapattığı okunmaz. **Zaman sınırı yoktur:**
+`pull_closed` o baştan o tabana birleşmeden kapatılmış her listelenen PR'ı, ne zaman açıldığına bakmadan sayar,
+genesis devrinde de (etkinleştirme D5'in merge'ünü kesimden önce okur, beyin `referee/activate.py:270`); kurulan ret
+durur. PR'ı birleşmeden kapatılmış aday kimliği bir genesis'ten sonra da kullanılmıştır: sonraki denemeye üretici yeni
+bir kimlik verir (kimlik, üreticinin yazdığı `candidates/<id>/` yolundaki addır, `26p:37-39`).
