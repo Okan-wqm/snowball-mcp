@@ -79,7 +79,7 @@ class RevertRowTest(unittest.TestCase):
     """`25a:65-80` (seed-108): the revert row the transferred referee wrote without `head_sha`."""
 
     def test_new_rows_stay_strict_and_old_rows_are_read_as_written(self):
-        # ap_108_schema_adopted ap_108_e1ee6a1_accepted ap_108_rows_repaired ap_108_point_last ap_108_after_point_conforms
+        # ap_108_schema_adopted ap_108_e1ee6a1_accepted ap_108_rows_repaired ap_108_point_last
         text = cited("25a", 65, 80)
         for words in ("**Aktarılmış hakemin `head_sha`'sız geri alma satırı** (rapor masası uzlaşısı (2026-11-28), "
                       "seed-108; sıkılaştırma, hiçbir şey gevşemez).",
@@ -87,48 +87,60 @@ class RevertRowTest(unittest.TestCase):
                       "zorunlu; `head_sha`'yı isteğe bağlı yapan şema reddedildi (beyin `e1ee6a1`'in reddi durur).",
                       "**Eski satır:** `head_sha` yazan bir hakemi kuran kabul edilmiş aktarımdan önce yazılmış "
                       "`{merge_sha}` geri alma satırı yazıldığı gibi okunur: defter yalnız eklemedir (`01b:33`, "
-                      "`13:70-72`), satır onarılmaz, yeni alan yoktur; merge'ünün nöbetçisini bitirir (`26f:20-22`).",
+                      "`13:70-72`), satır onarılmaz, yeni alan yoktur.",
                       "O aktarım, defterin son genesis satırının adlandırdığı aktarım satırından (`import_line_sha256`) "
-                      "sonra başka bir `referee_tree_sha256` taşıyan ilk `setup/imports.jsonl` satırıdır, `ts` ile "
-                      "karşılaştırılır; ondan sonra yazılmış `head_sha`'sız satır uymaz."):
+                      "sonra başka bir `referee_tree_sha256` taşıyan ilk `setup/imports.jsonl` satırıdır;"):
             self.assertIn(words, text, words)
         self.assertIn("`payload {merge_sha, head_sha}`; aynı satır biçimi", cited("26f", 17, 18))
         self.assertIn("Yalnız ekleme: önceki satırlar bayt düzeyinde aynı", cited("01b", 33))
         self.assertTrue(cited("13", 70, 72).startswith("- **Silme yoktur, emeklilik vardır.**"))
-        self.assertIn("sonra gelen ve `merge_sha`'sı onunki olan ilk `sentinel` satırında ya da ilk `revert` satırında "
-                      "biter", cited("26f", 20, 22))
         self.assertIn("`setup/imports.jsonl`'un son aktarım satırının", cited("26d", 39))  # the field's sense
 
+    def test_the_cut_off_fails_closed(self):
+        # ap_108_after_point_conforms ap_108_equal_ts_legacy ap_108_not_strictly_before ap_108_no_point_open
+        # (review M1): legacy only strictly before the point; no point, no legacy row
+        text = cited("25a", 69, 72)
+        for words in ("eski satırın `ts`'i onunkinden kesin olarak öncedir.",
+                      "Böyle bir satır yoksa hiçbir `head_sha`'sız satır eski değildir ve uymaz; `ts`'i o satırınkine "
+                      "eşit ya da sonra olan da uymaz."):
+            self.assertIn(words, text, words)
+        for open_ended in ("sınır açık", "yoksa her", "sonra değildir", "da uyar"):
+            self.assertNotIn(open_ended, cited("25a", 65, 80), open_ended)
+
     def test_the_head_is_not_judged_by_shape_and_the_toy_gets_a_planned_genesis(self):
-        # ap_108_shape_granted ap_108_13_loosened ap_108_no_genesis ap_108_25a_miscited ap_108_refusal_a_defect
+        # ap_108_shape_granted ap_108_13_loosened ap_108_no_genesis ap_108_25a_miscited ap_108_outcome_not_break
+        # ap_108_cause_misnamed ap_108_tag_unnamed ap_108_copy_touched
         text = cited("25a", 65, 80)
         for words in ("Son eski satırdan sonraki baş biçimle yargılanmaz: eski satır başı kimlikle adlandırmaz ve "
                       "`13:50-58` olduğu gibi tutar (E637).",
-                      "**Oyuncağın yeni genesis'i planlıdır:** `head_sha` yazan hakemi kuran aktarımda (P1 aktarımı) "
-                      "`25a:25-33`'ün arşivi ve silmesi, sonra yeni defterin ilk genesis'i satır 7'deki gibi (`25a:38-39`).",
-                      "O zamana kadar `13` yazıldığı gibidir: `head_sha`'yı zorunlu tutan yapımın (beyin `0d896f0`) "
-                      "oyuncağın bugünkü defterini bir aktarımdan sonra `çek`'te reddetmesi `13`'ün davranışıdır, kusur "
-                      "değildir."):
+                      "Bugünkü oyuncakta bir aktarımdan sonra `çek`'in sonucu `13`'ün zincir kırığıdır: beyin `0d896f0` "
+                      "onu şemayla verir; eski satır için şemanın yerini bu okuma alır, sonuç aynıdır, gevşetme değildir.",
+                      "**Oyuncağın yeni genesis'i planlıdır**, yalnız oyuncakta: `head_sha` yazan hakemi kuran aktarımda "
+                      "(P1 aktarımı) `25a:25-33`'ün arşivi (`<aktarım>` P1 aktarım satırının `row_hash`'idir) ve silmesi, "
+                      "sonra yeni defterin ilk genesis'i (`25a:38-39`); kopyaya dokunulmaz: defterinde geri alma satırı "
+                      "yoktur, dalları ne arşivlenir ne silinir."):
             self.assertIn(words, text, words)
-        self.assertNotIn("biçimle yargılanır", text)
+        for wrong in ("biçimle yargılanır", "kusur değildir", "(3) **Yeniden aktarım"):
+            self.assertNotIn(wrong, text, wrong)
         self.assertTrue(cited("13", 50).startswith("- **Zincir kırığı sert duruştur.**"))
         self.assertTrue(cited("13", 58).endswith("bu kırığı (B)'de yalnız `25a` Başarısızlık onarır."))
         self.assertIn("`head_sha`'sı (`26d`, `26f`)", cited("13", 53, 54))
         self.assertTrue(cited("25a", 25).startswith("**Başarısızlık.**"))
         self.assertIn("(1) **Arşiv.**", cited("25a", 26))
+        self.assertIn("`refs/tags/arsiv/<aktarım>/<dal>` etiketine yazar; `<aktarım>` başarısız aktarım satırının "
+                      "`row_hash`'idir", cited("25a", 26, 27))
         self.assertIn("(2) **Silme.**", cited("25a", 29))
         self.assertIn("(3) **Yeniden aktarım.**", cited("25a", 34))  # not part of the planned genesis
         self.assertIn("(B) iki hedefte yeni bir defterin ilk genesis'inden satır 7'deki gibi koşar", cited("25a", 38, 39))
 
     def test_the_live_facts(self):  # ap_108_count_wrong ap_108_copy_has_rows ap_108_tree_wrong
         text = cited("25a", 65, 80)
-        for words in ("Olgu (2026-11-28'de okundu): oyuncağın defterinde 44 `head_sha`'sız geri alma satırı vardır "
-                      "(satır 41–1245, 2026-11-19 – 2026-11-28; hepsi provanın ektiği bir merge'ün geri alınması);",
-                      "hepsini `setup/imports.jsonl`'un ilk satırının (2026-11-19T08:58:57Z, beyin `b1f68c2`) aktardığı "
-                      "ağaç `81209a04…` yazdı, `26f:18`'in `head_sha`'sından (2026-11-20, seed-078) önce.",
-                      "Kopyanın defterinde geri alma satırı yoktur."):
+        for words in ("Olgu (2026-11-28): oyuncağın defterinde 44 `head_sha`'sız geri alma satırı vardır (satır 41–1245, "
+                      "hepsi provanın merge'ünü geri alır);",
+                      "hepsini `setup/imports.jsonl`'un ilk satırının (2026-11-19T08:58:57Z) aktardığı ağaç `81209a04…` "
+                      "yazdı, `26f:18`'in `head_sha`'sından önce.",
+                      "kopyaya dokunulmaz: defterinde geri alma satırı yoktur,"):
             self.assertIn(words, text, words)
-        self.assertIn("(bağımsız inceleme ekibi kararı, 2026-11-20, seed-078)", cited("26f", 78))
 
     def test_appended_only_and_the_page_fits(self):  # ap_108_answer_moved ap_25a_line_moved
         lines = page("25a").splitlines()
@@ -172,7 +184,8 @@ class ClosedPullTest(unittest.TestCase):
         # ap_107_id_reused ap_107_activate_miscited
         text = cited("29u", 47, 61)
         for words in ("Sayılan öğe GitHub'ın `closed` ve `merged_at` `null` diye listelediği PR'dır; sayılanı olmayan tam "
-                      "sayfa (100) API hatasıdır, devrin kesintisi (`28:51-56`), ret değildir; ikinci sayfa okunmaz.",
+                      "sayfa (100) bir okuma hatasıdır, devrin kesintisi (kurulduğu gibi benimsendi), ret değildir; ikinci sayfa "
+                      "okunmaz.",
                       "Kimin, ne zaman ve neden kapattığı okunmaz.",
                       "**Zaman sınırı yoktur:** `pull_closed` o baştan o tabana birleşmeden kapatılmış her listelenen PR'ı, "
                       "ne zaman açıldığına bakmadan sayar, genesis devrinde de (etkinleştirme D5'in merge'ünü kesimden önce "
@@ -183,7 +196,7 @@ class ClosedPullTest(unittest.TestCase):
             self.assertIn(words, text, words)
         for loosened in ("created_at", "son genesis'ten beri", "son genesis'ten sonra"):
             self.assertNotIn(loosened, text)
-        self.assertTrue(cited("28", 51).startswith("**Hedefe yazımın başarısızlığı bir kesintidir**"))
+        self.assertNotIn("`28:51-56`", text)  # review S3: 28:51-56 names a failed write, not a read's answer
         self.assertIn("kimlik aynı zamanda `brain/c/<id>` dalının adıdır", cited("26p", 39))
         self.assertIn("`candidates/<id>/package.json`", cited("26p", 37))
 
@@ -199,7 +212,7 @@ class ClosedPullTest(unittest.TestCase):
 
 class RecordsTest(unittest.TestCase):
     def test_the_register_rows(self):
-        # ap_e754_open ap_e754_not_narrowed ap_e755_open ap_e755_shape_kept ap_e756_open ap_e756_adopted
+        # ap_e754_open ap_e754_not_narrowed ap_e755_open ap_e755_shape_kept ap_e756_open ap_e756_adopted ap_e755_fail_open
         row = register_row("E754")
         for words in ("seed-107 (Kurucu raporu)", "Opus ve Sonnet paneli, iki panelin madde satırları birleşik",
                       "sahibin gevşetmeme kararı altında", "`29u:47-61`",
@@ -211,12 +224,15 @@ class RecordsTest(unittest.TestCase):
         row = register_row("E755")
         for words in ("seed-108 (Kurucu raporu)", "`25a:65-80`", "`e1ee6a1`'in reddi durur",
                       "Son eski satırdan sonraki baş biçimle yargılanmaz, `13:50-58` olduğu gibi tutar (E637).",
-                      "Biçimle yargılama (Opus (a'), Sonnet L-AP3) reddedildi (E756).", "Oyuncağın yeni genesis'i"):
+                      "Biçimle yargılama (Opus (a'), Sonnet L-AP3) reddedildi (E756).", "Oyuncağın yeni genesis'i",
+                      "eşit ya da sonraki `head_sha`'sız satır uymaz, böyle bir satır yoksa hiçbir `head_sha`'sız satır "
+                      "eski değildir ve uymaz", "yalnız oyuncakta", "`0d896f0` onu şemayla verir"):
             self.assertIn(words, row, words)
         self.assertTrue(row.endswith("| kapandı (tohum dönemi AP; oyuncağın yeni genesis'i P1 aktarımında planlı) |"))
         row = register_row("E756")
         for words in ("Reddedilen gevşetmeler (seed-107, seed-108)", "(gevşetme L-AP1 Opus, L-AP2 Sonnet)",
-                      "(Opus (a'), Sonnet L-AP3;", "rapor masası uzlaşısı ikisini de reddetti ve gevşetmeyen seçeneği aldı",
+                      "(Opus (a'), Sonnet L-AP3;", "rapor masası uzlaşısı ve PR #45 incelemesi üçünü de reddetti ve gevşetmeyen "
+                      "seçeneği aldı", "(3) Eski satırın noktası yokken sınırın açık olması",
                       f"\"{DECLINED}\" buraya işaret eder"):
             self.assertIn(words, row, words)
         self.assertTrue(row.endswith("| kapandı (tohum dönemi AP; reddedildi) |"))
@@ -267,17 +283,22 @@ class RecordsTest(unittest.TestCase):
 
     def test_every_item_of_seed_108_and_the_declined_loosenings(self):
         # ap_108_items_dropped ap_108_shape_unmarked ap_108_shape_attribution ap_108_c_not_chosen ap_108_b_not_chosen
+        # ap_108_b_open_bound_unmarked ap_108_observed_overstated ap_108_e3_dropped
         rows = items(R108)
         self.assertEqual(list(rows), ["evidence_test", "verilen", "boşluk", "gözlenen", "defter", "kusur", "arada (1)",
                                       "arada (2)", "ikiz", "kural kaynağı", "(a)", "(b)", "(c)", "gözlenmedi",
                                       "\"hiçbir şey kırmızı değil\""])
-        for name in ("kusur", "arada (2)", "ikiz", "(a)"):
+        for name in ("kusur", "arada (2)", "ikiz", "(a)", "(b)"):
             self.assertIn(DECLINED, rows[name], name)
         self.assertIn("(Opus (a'), Sonnet L-AP3); `13:50-58` tutar", rows["arada (2)"])
-        self.assertIn("seçildi (`25a:67-72`; Opus ve Sonnet)", rows["(b)"])
+        self.assertIn("seçildi (`25a:69-72`; Opus ve Sonnet)", rows["(b)"])
+        self.assertIn("nokta yoksa hiçbir satır eski değildir; Sonnet'in \"nokta yokken sınır açıktır\"ı: " + DECLINED,
+                      rows["(b)"])
+        self.assertIn("teyit edildi, canlı döngü `81209a04…`'ü koşar (Opus); kısmen yanıtlandı:", rows["gözlenmedi"])
+        self.assertIn("canlı baş biçime uyar (Sonnet, E3; biçim kuralı reddedildi);", rows["defter"])
         self.assertIn("oyuncak için seçildi: P1 aktarımında planlı yeni genesis", rows["(c)"])
         self.assertIn("reddedildi (Opus ve Sonnet): `26f:17-18`'i yeni satırlar için gevşetir", rows["arada (1)"])
-        self.assertIn("ret `13`'ün davranışıdır, kusur değildir", rows["kusur"])
+        self.assertIn("sonuç `13`'ün zincir kırığıdır, `0d896f0` onu şemayla verir", rows["kusur"])
 
 
 if __name__ == "__main__":

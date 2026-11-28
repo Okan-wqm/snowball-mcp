@@ -53,9 +53,9 @@ baş `brain/c/<id>` ve taban `brain/integration` için kabul eder; başka sorgu,
 sahibe bildirilir): `01b:78`'in L-AM2'ye bağladığı okuma bu tek yazımdır; yazma, merge ve ref kuralı değişmez.
 L-AM2'nin `GET commits/<sha>/pulls`'u bu okuma değildir: GitHub'ın belgesine göre birleşmeden kapatılmış PR'ı
 listelemez; açık PR'ların okuması kalır (`07:78`). Sayılan öğe GitHub'ın `closed` ve `merged_at` `null` diye
-listelediği PR'dır; sayılanı olmayan tam sayfa (100) API hatasıdır, devrin kesintisi (`28:51-56`), ret değildir;
-ikinci sayfa okunmaz. Kimin, ne zaman ve neden kapattığı okunmaz. **Zaman sınırı yoktur:** `pull_closed` o baştan o
-tabana birleşmeden kapatılmış her listelenen PR'ı, ne zaman açıldığına bakmadan sayar, genesis devrinde de
-(etkinleştirme D5'in merge'ünü kesimden önce okur, beyin `referee/activate.py:270`); kurulan ret durur. PR'ı
-birleşmeden kapatılmış aday kimliği bir genesis'ten sonra da kullanılmıştır: sonraki denemeye üretici yeni bir kimlik
-verir (kimlik, üreticinin yazdığı `candidates/<id>/` yolundaki addır, `26p:37-39`).
+listelediği PR'dır; sayılanı olmayan tam sayfa (100) bir okuma hatasıdır, devrin kesintisi (kurulduğu gibi
+benimsendi), ret değildir; ikinci sayfa okunmaz. Kimin, ne zaman ve neden kapattığı okunmaz. **Zaman sınırı yoktur:**
+`pull_closed` o baştan o tabana birleşmeden kapatılmış her listelenen PR'ı, ne zaman açıldığına bakmadan sayar,
+genesis devrinde de (etkinleştirme D5'in merge'ünü kesimden önce okur, beyin `referee/activate.py:270`); kurulan ret
+durur. PR'ı birleşmeden kapatılmış aday kimliği bir genesis'ten sonra da kullanılmıştır: sonraki denemeye üretici yeni
+bir kimlik verir (kimlik, üreticinin yazdığı `candidates/<id>/` yolundaki addır, `26p:37-39`).
