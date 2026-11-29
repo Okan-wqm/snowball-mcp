@@ -83,14 +83,15 @@ class UnreadFactTest(unittest.TestCase):
 
     def test_one_rule_an_unread_fact_is_no_pass(self):
         # ar_110_unread_passes ar_110_later_rule_stated ar_110_null_taken ar_110_producer_named ar_110_rerun_decides
-        text = cited("29j", 63, 80)
+        # ar_110_d7_unread
+        text = cited("29j", 64, 71)
         for words in ("**Okunmamış olgu** (rapor masası uzlaşısı (2026-11-29), seed-110; `07:33-39`, `26f:12-22` ile "
                       "okunur; sıkılaştırma, sahibe bildirilir, hiçbir şey gevşemez).",
                       "`build_ok` ve lint toplamları Kurucu'nun kodunundur (`:59-60`), okunmamış olabilir;",
-                      "`cause`'un isteği hepsinin okunduğu durumdur, `null` almaz (`:53`), vakalar değişmez.",
+                      "`cause` komutu `null` almaz (`:53`), vakalar değişmez.",
                       "Tek kural: neden, okunmuş ve tutan ilk kuraldır; okunmamış olgu kendi kuralını ve sonraki her "
                       "kuralı söylenmemiş bırakır, geçti sayılmaz.",
-                      "Nöbetçinin karar verdiği (`rerun` olmayan) bir başta:"):
+                      "Nöbetçinin `rerun` olmayan her kararında neden:"):
             self.assertIn(words, text, words)
         self.assertIn("Kurucu'nun hakem kodunda üretilir; tohum `build_ok`'un ve nöbetçinin lint toplamının "
                       "üreticisini adlandırmaz.", cited("29j", 59, 60))
@@ -98,22 +99,45 @@ class UnreadFactTest(unittest.TestCase):
         self.assertTrue(cited("29j", 53).startswith("`python -m gate.revert cause`;"))
         self.assertIn("Tutan ilk kural: `build_break` (`build_ok` yanlış);", cited("29j", 56))
         self.assertIn("değilse `unknown`.", cited("29j", 58))
+        # review S2: D7's "green or a revert" is read with (3)
+        self.assertIn("`sentinel` satırı (`26f:12-15`, `asama-0/01:43`) yalnız olgular okunmuşken yazılır.",
+                      cited("29j", 76, 78))
+        self.assertIn("| D7 nöbet |", (ROOT / "spec" / "asama-0" / "01-amac.md").read_text(encoding="utf-8")
+                      .splitlines()[42])
+        self.assertIn("| yeşil ya da geri alma |", (ROOT / "spec" / "asama-0" / "01-amac.md").read_text(encoding="utf-8")
+                      .splitlines()[42])
+
+    def test_what_counts_as_read_lint_totals(self):
+        # ar_110_lint_partial_read ar_110_lint_side_read ar_110_lint_empty_read ar_110_lint_some_tools
+        # (review M2): a missing tool, a missing side or an empty map is unread
+        text = cited("29j", 64, 71)
+        self.assertIn("Lint toplamları yalnız tabanın her aracının `before`'u da `after`'ı da okunmuşsa okunmuştur; "
+                      "eksik araç, eksik taraf ya da boş eşlem okunmamıştır.", text)
+        self.assertIn("her aracın merge'ün ilk ebeveynindeki ve baştaki toplamı", cited("29j", 55, 56))
+        self.assertIn("Beyin bir repoya bağlandığında her aracın mevcut ihlallerinden bir taban", cited("07", 22))
+
+    def test_build_break_and_lint_regression_revert_every_verdict(self):
+        # ar_110_unread_build_break ar_110_build_false_green_held ar_110_rose_needs_all ar_110_rose_no_revert
+        # ar_110_lint_unread_misread (review M1, M2): the table holds for green and flaky too
+        text = cited("29j", 68, 71)
+        for words in ("Nöbetçinin `rerun` olmayan her kararında neden: `build_ok` yanlış okunduysa `build_break`; doğru "
+                      "okunup okunmuş bir aracın toplamı arttıysa, öteki araçlar ne olursa olsun, `lint_regression`; ikisi "
+                      "de merge'ü aynı devirde geri alır (`07:37-38`).",
+                      "Böyle bir neden yokken `build_ok` ya da toplamlar okunmamışsa neden `unknown`'dır:"):
+            self.assertIn(words, text, words)
 
     def test_a_verified_red_is_reverted_at_once_with_the_stated_cause(self):
-        # ar_110_red_waits ar_110_unread_build_break ar_110_lint_unread_misread ar_110_test_regression_kept
-        # ar_110_52574e0_dropped ar_110_73e96d2_accepted
-        text = cited("29j", 69, 72)
-        for words in ("- (1) Doğrulanmış `red` (3/3) aynı devirde geri alınır, olgu beklenmez:",
-                      "`build_ok` yanlış okunduysa neden `build_break`; `build_ok` okunmadıysa ya da doğru okunup lint "
-                      "toplamları okunmadıysa `unknown`.",
-                      "Beklemek (hiç bitmez) ve okunmamış derlemenin yanında `test_regression` reddedildi;",
+        # ar_110_red_waits ar_110_test_regression_kept ar_110_52574e0_dropped ar_110_73e96d2_accepted
+        text = cited("29j", 72, 73)
+        for words in ("- (1) Doğrulanmış `red` (3/3) olgu beklenmeden aynı devirde geri alınır.",
+                      "Beklemek (hiç bitmez) ve okunmamış olgunun yanında `test_regression` reddedildi;",
                       "beyin `52574e0`'da kurulduğu gibi, `73e96d2`'nin reddi durur."):
             self.assertIn(words, text, words)
         self.assertIn("sonra hakemin `gate.revert` işi o merge'ü geri alır.", cited("07", 33, 35))
         self.assertIn("`red` kararın sonu geri alma satırıdır", cited("26f", 14, 15))
 
     def test_a_red_that_names_no_test_is_a_red(self):  # ar_110_no_test_not_red ar_110_no_test_unfinished ar_110_40_miscited
-        text = cited("29j", 73, 74)
+        text = cited("29j", 74, 75)
         for words in ("- (2) Test adlandırmayan `red` (`:40-41`, hiçbir koşunun sonucu yok) da `red`'dir ve geri alınır, "
                       "`unknown` dahil (kurulduğu gibi); sonu geri alma satırıdır (`26f:14-15`).",
                       "\"Kırmızı değil\" reddedildi: sıfır sonucu geçti okur."):
@@ -123,21 +147,20 @@ class UnreadFactTest(unittest.TestCase):
 
     def test_a_green_or_flaky_verdict_beside_an_unread_fact_is_no_decision(self):
         # ar_110_green_ends ar_110_green_reverted ar_110_cycle_bound ar_110_merge_finished ar_110_sentinel_unread
-        # ar_110_cause_on_line
-        text = cited("29j", 75, 78)
-        for words in ("- (3) `build_ok`'u ya da lint toplamları okunmamış `green` ya da `flaky` karar bitmez: `rerun` gibi "
-                      "karar yoktur, satır yazılmaz, geri alınmaz;",
-                      "merge bitmemiş kalır (`26f:20-22`), baş sonraki devirde yeniden okunur, hiçbir devir sayısı onu "
-                      "geçti diye bitirmez.",
-                      "`sentinel` satırı (`26f:12-15`) yalnız iki olgu da okunmuşken yazılır; kurulanın okunmamış olguyu "
-                      "geçti sayan satırı böyle kapanır.",
-                      "Olgu `yaz` satırında `facts`'te `null`'dır, `cause` değildir."):
+        # ar_110_field_reserved
+        text = cited("29j", 76, 78)
+        for words in ("- (3) `green` ya da `flaky` karar bitmez, `rerun` gibi: satır yok, geri alma yok;",
+                      "merge bitmemiş kalır (`26f:20-22`), baş sonraki devirde okunur, hiçbir devir sayısı onu bitirmez.",
+                      "`sentinel` satırı (`26f:12-15`, `asama-0/01:43`) yalnız olgular okunmuşken yazılır.",
+                      "Olgu `yaz` satırında `null`'dır (beynin adıyla `facts`, `52574e0`)."):  # review S3
             self.assertIn(words, text, words)
         for loose in ("aynı devirde yukarıdaki nedenle geri alınır", "satırıyla biter", "devir sonra", "devir bekler"):
             self.assertNotIn(loose, cited("29j", 63, 80), loose)
         self.assertIn("`rerun` karar değildir, satır yazılmaz;", cited("26f", 14))
         self.assertIn("ya da `flaky` kararı bu satırla yazılır;", cited("26f", 14))
         self.assertIn("Nöbetçisi bitmemiş merge varken kapı merge etmez", cited("26f", 21, 22))
+        self.assertIn("alan adını yalnız `26`–`26f`, `30d` ve `30e` tanımlar", flat(page("26f").splitlines()[8]
+                                                                                   + " " + page("26f").splitlines()[9]))
 
     def test_07s_other_than_unknown_is_the_trigger_of_a_verdict_that_is_not_red(self):
         # ar_110_07_scope_red ar_110_red_needs_cause ar_110_seed065_unsaid
@@ -212,7 +235,7 @@ class CandidateIdTest(unittest.TestCase):
 class RecordsTest(unittest.TestCase):
     def test_the_register_rows(self):
         # ar_e757_open ar_e757_not_tightened ar_e757_sonnet_adopted ar_e758_open ar_e758_not_tightened
-        # ar_e758_opus_adopted ar_e758_bound_set
+        # ar_e758_opus_adopted ar_e758_bound_set ar_e758_m1_unsaid ar_e758_m2_unsaid
         row = register_row("E757")
         for words in ("seed-109 (Kurucu raporu)", "Opus ve Sonnet paneli, iki panelin madde satırları birleşik",
                       "operatör kararı, sahibin yetkisiyle, sahibin gevşetmeme kuralı altında: Opus'un daha sıkı tek "
@@ -225,8 +248,11 @@ class RecordsTest(unittest.TestCase):
         row = register_row("E758")
         for words in ("seed-110 (Kurucu raporu)", "Opus ve Sonnet paneli, iki panelin madde satırları birleşik",
                       "`29j:64-80`", "neden okunmuş ve tutan ilk kuraldır",
-                      "(3) Okunmamış olgulu `green` ya da `flaky` bitmez: `rerun` gibi karar yok, satır yok, geri alma "
-                      "yok, baş sonraki devirde okunur.",
+                      "(3) `build_ok` yanlışsa `build_break`, doğru okunup okunmuş bir aracın toplamı arttıysa "
+                      "`lint_regression` her kararda merge'ü aynı devirde geri alır (`07:37-38`); bunlar tutmazken "
+                      "`build_ok`'u okunmamış ya da doğru okunup lint toplamları okunmamış `green` ya da `flaky` bitmez: "
+                      "`rerun` gibi karar yok, satır yok, geri alma yok, baş sonraki devirde okunur (PR #46 incelemesi M1).",
+                      "eksik araç, eksik taraf ya da boş eşlem okunmamıştır (PR #46 incelemesi M2).",
                       "**Sıkılaştırma** (sahibe bildirilir): kabul edilmiş yapımın okunmamış olguyu geçti sayan "
                       "`sentinel` satırı kapandı.",
                       "Opus'un (3) için \"aynı devirde o nedenle geri alınır\"ı benimsenmedi:",
@@ -234,7 +260,7 @@ class RecordsTest(unittest.TestCase):
                       "tutulan nöbetçi canlı görüldükten sonraki ilk döneme ertelendi", "Gevşetme yok"):
             self.assertIn(words, row, words)
         self.assertTrue(row.endswith("| seed-110; seed-065; E631; seed-044 | kapandı (tohum dönemi AR; okunmamış "
-                                     "olgulu `green` ya da `flaky` bitmez, sahibe bildirilir) |"))
+                                     "olgu geçti sayılmaz, sahibe bildirilir) |"))
         for eid in ("E757", "E758"):
             self.assertEqual(register_row(eid).count("|"), 7, eid)
 
@@ -248,8 +274,9 @@ class RecordsTest(unittest.TestCase):
         for words in ("Kurucu'nun bugünkü işi sürer, sırası `CHANGELOG-14`'ünkidir.",
                       "Sahibin kuralı: hiçbir şey gevşemez; iki panelin önerileri de sıkılaştırmadır.",
                       f"alınmayanın satırı \"{NOT_TAKEN}\" der.",
-                      "okunmamış olgulu `green` ya da `flaky` karar bitmez, kurulanın onu geçti sayan `sentinel` satırı "
-                      "kapanır (`29j:64-80`, E758);",
+                      "`build_ok`'u okunmamış ya da doğru okunup lint toplamları okunmamış `green` ya da `flaky` karar "
+                      "bitmez (`build_break` ve `lint_regression` yine aynı devirde geri alınır), kurulanın onu geçti "
+                      "sayan `sentinel` satırı kapanır; eksik araç, taraf ya da boş eşlem okunmamıştır (`29j:64-80`, E758);",
                       "noktalı hazır aday `koş`'ta `candidate_id_invalid` (`29u:63-72`, E757).",
                       "Opus ve Sonnet paneli, iki panelin madde satırları birleşik", "Gevşetme yok; sahip kararı gerekmez;",
                       "seed-110 Kurucu'nun engellenmiş maddesini yanıtlar, seed-109 engellemez; `29j:1-62`, `29u:1-61` yer "
@@ -288,7 +315,8 @@ class RecordsTest(unittest.TestCase):
 
     def test_every_item_of_seed_110_and_the_option_not_taken(self):
         # ar_110_items_dropped ar_110_review_unmarked ar_110_soru3_unmarked ar_110_devir_unmarked ar_110_soru3_not_sonnet
-        # ar_110_wait_adopted ar_110_c_adopted ar_110_chosen_marked ar_110_not_red_unsaid
+        # ar_110_wait_adopted ar_110_c_adopted ar_110_chosen_marked ar_110_not_red_unsaid ar_110_soru3_build_break_held
+        # ar_110_evidence_confirmed
         rows = items(R110)
         self.assertEqual(list(rows), ["evidence_test", "giriş", "(1) durum", "(1) a", "(1) b", "(1) c", "(1) inceleme",
                                       "(1) kurulan", "(1) soru", "(2) durum", "(2) kurulan", "(2) soru", "testler",
@@ -299,13 +327,21 @@ class RecordsTest(unittest.TestCase):
             self.assertNotIn(NOT_TAKEN, rows[name], name)
         self.assertIn("Opus'un \"(3) geri alınır\"ı: " + NOT_TAKEN, rows["(1) inceleme"])
         self.assertIn("Opus'un \"aynı devirde o nedenle geri alınır\"ı: " + NOT_TAKEN, rows["(3) soru"])
-        self.assertIn("yanıtlandı: bitmez; `rerun` gibi karar yok, satır ve geri alma yok, baş sonraki devirde okunur "
-                      "(`29j:75-78`; Sonnet);", rows["(3) soru"])
+        self.assertIn("yanıtlandı: `build_break` ve `lint_regression` aynı devirde geri alınır (`07:37-38`; PR #46 "
+                      "incelemesi M1); değilse bitmez: `rerun` gibi karar yok, satır ve geri alma yok, baş sonraki devirde "
+                      "okunur (`29j:76-78`; Sonnet);", rows["(3) soru"])
         self.assertIn("Opus'un \"beklenen devir yok\"u: " + NOT_TAKEN, rows["(3) devir"])
         self.assertIn("reddedildi: hiç bitmez", rows["(1) b"])
         self.assertIn("reddedildi: okunmamış `build_ok`'u doğru okur;", rows["(1) c"])
         self.assertIn("\"kırmızı değil\" reddedildi: sıfır sonucu geçti okur;", rows["(2) soru"])
-        self.assertIn("(`29j:69-72`; Opus ve Sonnet)", rows["(1) soru"])
+        self.assertIn("(`29j:69-73`; Opus ve Sonnet)", rows["(1) soru"])
+        self.assertIn("okunmuş aracın artışı `lint_regression`, eksik araç, taraf ya da boş eşlem okunmamış (PR #46 "
+                      "incelemesi M2);", rows["(1) soru"])
+        # review S1: the report's 26f:11-14 is one line off, not confirmed
+        self.assertIn("yalnız `26f:11-14` bir satır kaymıştır, paragraf `26f:12-15`'tir", rows["evidence_test"])
+        self.assertNotIn("teyit edildi", rows["evidence_test"])
+        self.assertEqual(page("26f").splitlines()[10], "")
+        self.assertTrue(cited("26f", 12).startswith("**Nöbetçinin sonu**"))
 
 
 if __name__ == "__main__":
