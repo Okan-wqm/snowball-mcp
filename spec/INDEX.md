@@ -127,6 +127,7 @@ Okunma: sayfa ararken; görev seçmek için `tohum/00b-gorev-haritasi.md`
 | `tohum/31g-karar-rehberi.md` | Mimari İlkeler VII: Karar Rehberi | aşağıdaki durumlardan biri ortaya çıktığında, `decision` satırı yazılmadan önce |
 | `tohum/31h-catismalar-ve-tarama.md` | Mimari İlkeler VIII: Çatışmalar ve Tarama Sinyalleri | iki ilke aynı durumda farklı yön gösterdiğinde; bir repo ilkeler açısından taranırken; rakip bir tasarımı çürütmeye çalışırken |
 | `tohum/CHANGELOG.md` | Değişiklik Günlüğü — Tohum | bir sayfanın geçmişi aranırken |
+| `tohum/CHANGELOG-26.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Beşinci Kayıtları | bir sayfanın geçmişi aranırken |
 | `tohum/CHANGELOG-25.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Dördüncü Kayıtları | bir sayfanın geçmişi aranırken |
 | `tohum/CHANGELOG-24.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Üçüncü Kayıtları | bir sayfanın geçmişi aranırken |
 | `tohum/CHANGELOG-23.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi İkinci Kayıtları | bir sayfanın geçmişi aranırken |
