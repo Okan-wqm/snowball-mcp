@@ -59,3 +59,14 @@ benimsendi), ret değildir; ikinci sayfa okunmaz. Kimin, ne zaman ve neden kapat
 genesis devrinde de (etkinleştirme D5'in merge'ünü kesimden önce okur, beyin `referee/activate.py:270`); kurulan ret
 durur. PR'ı birleşmeden kapatılmış aday kimliği bir genesis'ten sonra da kullanılmıştır: sonraki denemeye üretici yeni
 bir kimlik verir (kimlik, üreticinin yazdığı `candidates/<id>/` yolundaki addır, `26p:37-39`).
+
+**Aday kimliğinin tek biçimi** (rapor masası uzlaşısı (2026-11-29), seed-109; sıkılaştırma, sahibe bildirilir).
+`brain/c/<id>` dalına inebilen her adayın kimliği `26p:38`'in biçimindedir: `[A-Za-z0-9][A-Za-z0-9_-]{0,127}`,
+noktasız (kimlik dalın adıdır, `26p:76`; yukarıda `:61`). `:50`'nin `<id>`'si budur; koruma kapalı okumayı yalnız
+`<id>`'si bu biçimde olan baş için kabul eder. Hazır aday (`candidates/<hedef>/<cid>/`, `26c:55`) da bu biçimdedir:
+noktalı ya da başka biçimli bir `<cid>` `koş`'ta `candidate_id_invalid` ile reddedilir, onun için bir şey yazılmaz
+(`26p:40` gibi); ret yalnız o adayındır. Çalışma-zamanı adayının noktalı kimliğini `koş` reddeder (`26p:40`), koruma
+da reddeder. Geniş biçim (nokta olabilir; yalnız git'in dal adı saymadığı `..`, sondaki `.` ve `.lock` reddedilir)
+alınmadı: bunların hepsinde nokta vardır. `26r:17`'nin "yalnız çalışma-zamanı aday kimlikleri" sözü organ kimliğine
+karşıdır; organ kimliğinin biçimi (`26r:15-16`, nokta olabilir) değişmez. Olgu (2026-11-29, beyin `64b9829`): beynin
+yedi hazır adayının (`toy` beş, `copy` iki) hiçbirinin kimliğinde nokta yoktur.

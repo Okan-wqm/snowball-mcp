@@ -60,3 +60,21 @@ Geri almanın kendisi `refs`'in `revert` işlemidir; girdileri grubun dışında
 `build_ok`'un ve nöbetçinin lint toplamının üreticisini adlandırmaz. Vakalar: `test_regression` kırmızı test kümede; `impact_miss` kümenin
 dışında; `build_break_first` derlenmeyen kodda kırmızı testler onun sonucudur; `lint_regression` test ve derleme temiz,
 araç toplamı arttı; `lint_per_tool` bir aracın düşüşü başkasının artışını kapatmaz; `unknown` mekanik açıklama yok.
+
+**Okunmamış olgu** (rapor masası uzlaşısı (2026-11-29), seed-110; `07:33-39`, `26f:12-22` ile okunur; sıkılaştırma,
+sahibe bildirilir, hiçbir şey gevşemez). `build_ok` ve lint toplamları Kurucu'nun kodunundur (`:59-60`), okunmamış
+olabilir; `cause`'un isteği hepsinin okunduğu durumdur, `null` almaz (`:53`), vakalar değişmez. Tek kural: neden,
+okunmuş ve tutan ilk kuraldır; okunmamış olgu kendi kuralını ve sonraki her kuralı söylenmemiş bırakır, geçti sayılmaz.
+Nöbetçinin karar verdiği (`rerun` olmayan) bir başta:
+- (1) Doğrulanmış `red` (3/3) aynı devirde geri alınır, olgu beklenmez: `build_ok` yanlış okunduysa neden
+  `build_break`; `build_ok` okunmadıysa ya da doğru okunup lint toplamları okunmadıysa `unknown`. Beklemek (hiç
+  bitmez) ve okunmamış derlemenin yanında `test_regression` reddedildi; beyin `52574e0`'da kurulduğu gibi,
+  `73e96d2`'nin reddi durur.
+- (2) Test adlandırmayan `red` (`:40-41`, hiçbir koşunun sonucu yok) da `red`'dir ve geri alınır, `unknown` dahil
+  (kurulduğu gibi); sonu geri alma satırıdır (`26f:14-15`). "Kırmızı değil" reddedildi: sıfır sonucu geçti okur.
+- (3) `build_ok`'u ya da lint toplamları okunmamış `green` ya da `flaky` karar bitmez: `rerun` gibi karar yoktur,
+  satır yazılmaz, geri alınmaz; merge bitmemiş kalır (`26f:20-22`), baş sonraki devirde yeniden okunur, hiçbir devir
+  sayısı onu geçti diye bitirmez. `sentinel` satırı (`26f:12-15`) yalnız iki olgu da okunmuşken yazılır; kurulanın
+  okunmamış olguyu geçti sayan satırı böyle kapanır. Olgu `yaz` satırında `facts`'te `null`'dır, `cause` değildir.
+- `07:36-37`'nin "`unknown` dışında" koşulu yalnız `red` olmayan (`green`, `flaky`) kararlar içindir (seed-065);
+  `red` kararı her nedenle, `unknown` dahil geri alınır; `26f:14` ile çelişki kalkar.
