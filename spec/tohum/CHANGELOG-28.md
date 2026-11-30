@@ -68,7 +68,13 @@ Okunma: bir sayfanın geçmişi aranırken
   - cevaba dek (`done_mf` 1..8, istek yok): doğrudur, beynin seçimidir; sayfalarda başka bir şey istenmedi (Opus);
   - cevaptan sonra (ilk oturum 9-12'yi ekler, isteği tek push'ta yapar): yanıtlandı (yalnız arayüz): eklenen her MF'nin
     modülsüz kırmızısı (`asama-0/14` "Modülsüz kırmızı") ve isteğin biçimi (`26e:37-38`, `29b:73`) yargılar, nasılı
-    Kurucu'nundur (Opus); (1) birinci yoldur, plan durur, denetimlerinin hepsi geçerlidir (Sonnet).
+    Kurucu'nundur (Opus); (1) birinci yoldur, plan durur, denetimlerinin hepsi geçerlidir (Sonnet);
+  - inceleme S1 (PR #48: kimin okuması karar verir): sıkılaştırma (`26t:42-49`): (B)'nin hükmü operatörün GitHub'daki
+    imzalı sonucu okumasıdır, kırmızı yapan okunmamış olgu onunkidir; Kurucu dosyasının tuttuğunu okur, dosyasında
+    olmayan devri (`29y:14`) okunmamış diye bildirir, geçti ya da tek başına kırmızı saymaz; hiçbir şey gevşemez;
+  - inceleme S2 (PR #48: boş kümede geçen koşul): sıkılaştırma (`26t:33-38`): MF9 her hedefin en az bir hazır adayı
+    olan genesis olmayan ilk devirde okunur; hazır adayı olmayan hedefin devri MF9'u okumaz, ne yeşil ne kırmızıdır,
+    (B) öyle bir devir okunana dek yeşil değildir; hiçbir şey gevşemez.
   Kapsamadığı (`26t`, iki panel birleşik): Aşama 1'in kendi MF'leri, MF10–MF12'nin bitiş koşulları, çıkış partisi, P2,
   P3, (B)'den sonra bulunan kapı kusuru, MF8'in ilk gerçek girdisi. Reddedilenler `26t`'dedir. `26j`'nin satırları yer
   değiştirmedi; `CHANGELOG-18:55-59` değişmedi.

@@ -174,7 +174,7 @@ class AtBTest(unittest.TestCase):
         text = cited("26t", 31, 34)
         for words in ("**Canlı ret (B)'de gereklidir** (sıkılaştırma, sahibe bildirilir: P1'in (B)'si MF8 ya da MF9 için "
                       "koşul adlandırmıyordu; hiçbir denetim düşmez).",
-                      "- Adım: P1'in (B)'si. Aktarılmış ağacın devirlerinin `yaz` sonuçlarında, genesis olmayan ilk devir "
+                      "- Adım: P1'in (B)'si. Aktarılmış ağacın devirlerinin `yaz` sonuçlarında, MF9'un okunduğu devir "
                       "dahil, okunur (`26j:33-34`); yetkili kayıt GitHub'daki koşu ve imzalı sonuçtur (`29y:10-11`)."):
             self.assertIn(words, text, words)
         self.assertIn("organ adlandırmayan aday `no_organ` ile reddedilir. Etkinleştirme (genesis) devri Aşama 0'ın "
@@ -182,30 +182,46 @@ class AtBTest(unittest.TestCase):
         self.assertIn("yetkili kayıt GitHub'daki koşu ve imzalı sonuçtur.", cited("29y", 10, 11))
 
     def test_mf9_and_mf8_at_b(self):  # at_mf9_some_refused at_mf9_merge_allowed at_mf8_genesis_excluded at_mf8_rows_ok
-        text = cited("26t", 35, 38)
-        for words in ("- MF9: genesis olmayan ilk devirde her hedefin her hazır adayı nedenleri arasında `no_organ` ile "
-                      "reddedilir, hiçbiri merge olmaz.",
+        text = cited("26t", 35, 40)
+        for words in ("o hazır adayların her biri nedenleri arasında `no_organ` ile reddedilir, hiçbiri merge olmaz.",
                       "- MF8 (\"her canlı devirde\": okunan her devir, genesis devri de): her devir `ok`'tur ve "
                       "`brain/state` boş girdiden `findings.jsonl` ya da `unresolved.jsonl` satırı almaz "
                       "(`26j:13-15`, `:27-28`)."):
             self.assertIn(words, text, words)
         self.assertIn("anahtar dosyanın adıdır (`findings.jsonl`, `unresolved.jsonl`)", cited("26j", 13, 15))
 
+    def test_s2_an_empty_target_leaves_mf9_unread(self):  # at_s2_at_least_one_dropped at_s2_empty_green at_s2_empty_red
+        # at_s2_b_green_early
+        # review S2 (PR #48, a tightening): no vacuous pass; MF9 is read where every target has a ready candidate
+        text = cited("26t", 35, 38)
+        for words in ("- MF9, her hedefin en az bir hazır adayı olan genesis olmayan ilk devirde okunur:",
+                      "Genesis olmayan bir devirde hazır adayı olmayan hedef için MF9 o devirde okunmamıştır, ne yeşil ne "
+                      "kırmızıdır; okunmamış olgu geçti sayılmadığından her hedefin en az bir hazır adayı olan bir devir "
+                      "okunana dek (B) yeşil değildir."):
+            self.assertIn(words, text, words)
+
     def test_unread_is_never_a_pass_and_who_reads(self):  # at_unread_passes at_who_founder_only at_operator_later
-        text = cited("26t", 39, 41)
+        # at_s1_missing_green at_s1_missing_red at_s1_window_miscited at_s1_founder_reads_all
+        # review S1 (PR #48, a tightening): the operator's read of the signed result decides (B)
+        text = cited("26t", 41, 45)
         for words in ("- Okunmamış olgu hiçbir zaman geçti sayılmaz (`29j:67-68`'deki gibi).",
-                      "- Kim: operatör aktarımda, aktarımın gününde okur; Kurucu aynı satırı sonraki oturumunda okur "
-                      "(`29y`) ve her zamanki yolla bildirir (`26l`)."):
+                      "- Kim: (B)'nin hükmü operatörün okumasıdır: operatör GitHub'daki imzalı sonucu aktarımda, "
+                      "aktarımın gününde okur.",
+                      "Kurucu sonraki oturumunda dosyasının hâlâ tuttuğunu okur (`29y`) ve her zamanki yolla bildirir "
+                      "(`26l`).",
+                      "Dosya en yeni koşuları tutar (`29y:14`): dosyasında olmayan devri Kurucu okunmamış diye bildirir; "
+                      "o devir hiçbir zaman geçti, tek başına da kırmızı sayılmaz."):
             self.assertIn(words, text, words)
         self.assertIn("okunmamış olgu kendi kuralını ve sonraki her kuralı söylenmemiş bırakır, geçti sayılmaz.",
                       cited("29j", 67, 68))
+        self.assertIn("`main`'deki en yeni üç koşusunu okur", cited("29y", 14))
 
     def test_the_red_path(self):
         # at_red_no_revert at_red_unread_dropped at_red_new_a_unsaid at_done_mf_shrinks at_red_merge_dropped
         # at_withdrawn_named_wrong
-        text = cited("26t", 42, 45)
-        for words in ("- Kırmızı (bir merge, `no_organ`'sız bir ret, bir MF8 satırı, `ok` olmayan bir devir, okunmamış bir "
-                      "olgu): (B) kırmızıdır, operatör aktarımı geri alır (`asama-1/13`'ün 4. adımı: \"kırmızıysa "
+        text = cited("26t", 46, 49)
+        for words in ("- Kırmızı (bir merge, `no_organ`'sız bir ret, bir MF8 satırı, `ok` olmayan bir devir, operatörün "
+                      "okumadığı bir olgu): (B) kırmızıdır, operatör aktarımı geri alır (`asama-1/13`'ün 4. adımı: \"kırmızıysa "
                       "operatör aktarımı geri alır\");",
                       "Kurucu kusuru kanıtıyla adlandırır ve düzeltilmiş SHA'dan (A)'yı yeniden ister (`29b:73`);",
                       "`done_mf` küçülmez (bitmiş MF'yi bildirmeyen push `done_mf_withdrawn:MF<k>` ile reddedilir)."):
@@ -216,7 +232,7 @@ class AtBTest(unittest.TestCase):
 
     def test_the_organ_half_and_its_reader(self):  # at_organ_half_live_in_p1 at_mf5_closes_anyway at_t55_dropped
         # at_brain_line_miscited
-        text = cited("26t", 46, 49)
+        text = cited("26t", 50, 53)
         for words in ("- MF9'un organ adlı yarısının (`organ_not_listed:<id>`, `accept` satırı) P1'de canlı koşusu yoktur.",
                       "İlk canlı okuyucusu Aşama 1 MF5'in kırmızı testidir (`asama-1/06`'nın 5. satırı: \"Canlı koşuda "
                       "kapı adayı reddeder\", \"bu ret bu satırın kırmızı testidir\"; `26j:79`): o aday merge olursa ya "
@@ -228,7 +244,7 @@ class AtBTest(unittest.TestCase):
         self.assertNotIn("kurulduğu gibi", flat(page("26t")))  # evidence, not an "adopted as built" clause
 
     def test_what_it_does_not_cover(self):  # at_stage1_mfs_covered at_gate_defect_now at_exit_batch_covered
-        text = cited("26t", 51, 54)
+        text = cited("26t", 55, 58)
         for words in ("**Kapsamadığı.** Aşama 1'in kendi MF'leri (aktarılmış hakem üzerinden canlı koşuyla kapanırlar, "
                       "`asama-1/06`'nın girişi); MF10–MF12'nin bitiş koşulları (canlı maddeleri yoktur); Aşama 1 çıkış "
                       "partisi; P2, P3;",
@@ -240,7 +256,7 @@ class AtBTest(unittest.TestCase):
 
     def test_the_declined_options(self):  # at_exception_taken at_nine_without_b at_provisional_taken at_canary_taken
         # at_exception_reaches_batch
-        text = cited("26t", 56, 60)
+        text = cited("26t", 60, 64)
         for words in ("**Reddedilenler.** `26j:40`'ı harfiyle tutup sahip istisnası istemek: karşılanamaz ve istisna bir "
                       "aşamanın çıkış koşulunundur (`02:51-53`), bir partinin `not_all_micro_features_done`'una ulaşmaz.",
                       "9'u (B) koşulu yazmadan eklemek: düşen denetim, yani gevşetme.",
@@ -252,7 +268,7 @@ class AtBTest(unittest.TestCase):
         self.assertIn("MF5'i `candidate.publish` ve MF6'sı izin listesi girişi", cited("26h", 13, 15))
 
     def test_the_retiming_is_named(self):  # at_retiming_unnamed at_retiming_loosens at_words_changed at_log_edited
-        text = cited("26t", 62, 65)
+        text = cited("26t", 66, 69)
         for words in ("**Yeniden zamanlama, adıyla** (sahibe bildirilir). (A) canlı ret görülmeden geçebilir; (B)'deki "
                       "bir hata tutulan bir çıkış yerine bir aktarımın geri alınmasına mal olur.",
                       "Gevşetme değildir: harfi koşul hiçbir zaman karşılanamazdı ve hiçbir kod onu okumadı; sayfalar her "
@@ -261,7 +277,7 @@ class AtBTest(unittest.TestCase):
             self.assertIn(words, text, words)
         log18 = (TOHUM / "CHANGELOG-18.md").read_text(encoding="utf-8").splitlines()
         self.assertIn("MF9'un kendi kanıtı canlı rettir", log18[57])  # CHANGELOG-18:58, as it was
-        self.assertEqual(len(page("26t").splitlines()), 65)
+        self.assertEqual(len(page("26t").splitlines()), 69)
 
 
 class PointersTest(unittest.TestCase):
@@ -302,7 +318,7 @@ class PointersTest(unittest.TestCase):
 
 class RecordsTest(unittest.TestCase):
     def test_the_register_row(self):  # at_e760_open at_e760_retiming_unsaid at_e760_opus_unmarked at_e760_e180_unsaid
-        # at_e760_tightening_unsaid
+        # at_e760_tightening_unsaid at_e760_s1_dropped at_e760_s2_dropped
         row = register_row("E760")
         for words in ("seed-112 (Kurucu raporu)", "Opus ve Sonnet paneli, iki panelin madde satırları birleşik",
                       "yerde operatör kararı, sahibin yetkisiyle, sahibin gevşetmeme kuralı altında", "yeni `26t`",
@@ -310,7 +326,12 @@ class RecordsTest(unittest.TestCase):
                       "**Yeniden zamanlama, adıyla** (sahibe bildirilir)", "okunmamış olgu geçti sayılmaz",
                       f"\"{NOT_TAKEN}\" buraya işaret eder", f"\"{NOT_DELIVERED}\"",
                       "tohum teslimi aşama sayfalarını taşımaz (E180)", "Gevşetme yok",
-                      "Opus'un `26h:74-80`'i benimsenmedi (yedi satır, birleşik (B) koşullarına yetmez)"):
+                      "Opus'un `26h:74-80`'i benimsenmedi (yedi satır, birleşik (B) koşullarına yetmez)",
+                      "PR #48 incelemesi (sıkılaştırma, hiçbir şey gevşemez): S1, (B)'nin hükmü operatörün GitHub'daki "
+                      "imzalı sonucu okumasıdır",
+                      "S2, MF9 her hedefin en az bir hazır adayı olan genesis olmayan ilk devirde okunur, hazır adayı "
+                      "olmayan hedefin devri MF9'u okumaz (ne yeşil ne kırmızı), (B) öyle bir devir okunana dek yeşil "
+                      "değildir (`26t:33-38`)"):
             self.assertIn(words, row, words)
         self.assertTrue(row.endswith("| seed-112; E750 | kapandı (tohum dönemi AT; parti MF'sinin canlı koşusu "
                                      "(B)'dedir, P1'in (B)'si MF8'i ve MF9'u okur, sahibe bildirilir) |"))
@@ -349,13 +370,21 @@ class RecordsTest(unittest.TestCase):
 
     def test_every_item_of_seed_112_and_the_options_not_taken(self):
         # at_112_items_dropped at_112_opus_place_unmarked at_112_sonnet_place_unmarked at_112_chosen_marked
-        # at_112_mf8_letter at_112_second_taken at_112_correction_dropped at_112_log_unread
+        # at_112_mf8_letter at_112_second_taken at_112_correction_dropped at_112_log_unread at_s1_cl_row_dropped
+        # at_s2_cl_row_dropped at_s2_cl_vacuous
         rows = items(R112)
         self.assertEqual(list(rows), ["evidence_test", "dayanak", "girdi, yapım", "girdi, kırmızı", "girdi, done_mf",
                                       "girdi, döngü koşuları", "girdi, çember", "harfiyle", "beklenen", "gözlenen (a)",
                                       "gözlenen (b)", "bu beyin", "kendi eksiği", "alınmayan okunuş", "lehine (a)",
                                       "lehine (b)", "lehine (c)", "aleyhine", "(1) birinci yol", "(1) ikinci yol",
-                                      "(2) cümle", "(2) MF8", "cevaba dek", "cevaptan sonra"])
+                                      "(2) cümle", "(2) MF8", "cevaba dek", "cevaptan sonra", "inceleme S1",
+                                      "inceleme S2"])
+        self.assertIn("(B)'nin hükmü operatörün GitHub'daki imzalı sonucu okumasıdır, kırmızı yapan okunmamış olgu "
+                      "onunkidir; Kurucu dosyasının tuttuğunu okur, dosyasında olmayan devri (`29y:14`) okunmamış diye "
+                      "bildirir, geçti ya da tek başına kırmızı saymaz; hiçbir şey gevşemez", rows["inceleme S1"])
+        self.assertIn("MF9 her hedefin en az bir hazır adayı olan genesis olmayan ilk devirde okunur; hazır adayı olmayan "
+                      "hedefin devri MF9'u okumaz, ne yeşil ne kırmızıdır, (B) öyle bir devir okunana dek yeşil değildir; "
+                      "hiçbir şey gevşemez.", rows["inceleme S2"])
         for name in ("(1) birinci yol", "(2) cümle"):
             self.assertIn(NOT_TAKEN, rows[name], name)
         for name in set(rows) - {"(1) birinci yol", "(2) cümle"}:

@@ -30,19 +30,23 @@ kopyaları Kurucu'nundur; aşama spec'i tohumla çelişirse tohum geçerlidir (`
 
 **Canlı ret (B)'de gereklidir** (sıkılaştırma, sahibe bildirilir: P1'in (B)'si MF8 ya da MF9 için koşul
 adlandırmıyordu; hiçbir denetim düşmez).
-- Adım: P1'in (B)'si. Aktarılmış ağacın devirlerinin `yaz` sonuçlarında, genesis olmayan ilk devir dahil, okunur
+- Adım: P1'in (B)'si. Aktarılmış ağacın devirlerinin `yaz` sonuçlarında, MF9'un okunduğu devir dahil, okunur
   (`26j:33-34`); yetkili kayıt GitHub'daki koşu ve imzalı sonuçtur (`29y:10-11`).
-- MF9: genesis olmayan ilk devirde her hedefin her hazır adayı nedenleri arasında `no_organ` ile reddedilir, hiçbiri
-  merge olmaz.
+- MF9, her hedefin en az bir hazır adayı olan genesis olmayan ilk devirde okunur: o hazır adayların her biri nedenleri
+  arasında `no_organ` ile reddedilir, hiçbiri merge olmaz. Genesis olmayan bir devirde hazır adayı olmayan hedef için
+  MF9 o devirde okunmamıştır, ne yeşil ne kırmızıdır; okunmamış olgu geçti sayılmadığından her hedefin en az bir hazır
+  adayı olan bir devir okunana dek (B) yeşil değildir.
 - MF8 ("her canlı devirde": okunan her devir, genesis devri de): her devir `ok`'tur ve `brain/state` boş girdiden
   `findings.jsonl` ya da `unresolved.jsonl` satırı almaz (`26j:13-15`, `:27-28`).
 - Okunmamış olgu hiçbir zaman geçti sayılmaz (`29j:67-68`'deki gibi).
-- Kim: operatör aktarımda, aktarımın gününde okur; Kurucu aynı satırı sonraki oturumunda okur (`29y`) ve her zamanki
-  yolla bildirir (`26l`).
-- Kırmızı (bir merge, `no_organ`'sız bir ret, bir MF8 satırı, `ok` olmayan bir devir, okunmamış bir olgu): (B)
-  kırmızıdır, operatör aktarımı geri alır (`asama-1/13`'ün 4. adımı: "kırmızıysa operatör aktarımı geri alır"); Kurucu
-  kusuru kanıtıyla adlandırır ve düzeltilmiş SHA'dan (A)'yı yeniden ister (`29b:73`); `done_mf` küçülmez (bitmiş MF'yi
-  bildirmeyen push `done_mf_withdrawn:MF<k>` ile reddedilir).
+- Kim: (B)'nin hükmü operatörün okumasıdır: operatör GitHub'daki imzalı sonucu aktarımda, aktarımın gününde okur.
+  Kurucu sonraki oturumunda dosyasının hâlâ tuttuğunu okur (`29y`) ve her zamanki yolla bildirir (`26l`). Dosya en
+  yeni koşuları tutar (`29y:14`): dosyasında olmayan devri Kurucu okunmamış diye bildirir; o devir hiçbir zaman geçti,
+  tek başına da kırmızı sayılmaz.
+- Kırmızı (bir merge, `no_organ`'sız bir ret, bir MF8 satırı, `ok` olmayan bir devir, operatörün okumadığı bir olgu):
+  (B) kırmızıdır, operatör aktarımı geri alır (`asama-1/13`'ün 4. adımı: "kırmızıysa operatör aktarımı geri alır");
+  Kurucu kusuru kanıtıyla adlandırır ve düzeltilmiş SHA'dan (A)'yı yeniden ister (`29b:73`); `done_mf` küçülmez (bitmiş
+  MF'yi bildirmeyen push `done_mf_withdrawn:MF<k>` ile reddedilir).
 - MF9'un organ adlı yarısının (`organ_not_listed:<id>`, `accept` satırı) P1'de canlı koşusu yoktur. İlk canlı
   okuyucusu Aşama 1 MF5'in kırmızı testidir (`asama-1/06`'nın 5. satırı: "Canlı koşuda kapı adayı reddeder", "bu ret bu
   satırın kırmızı testidir"; `26j:79`): o aday merge olursa ya da başka bir nedenle reddedilirse MF5 kapanmaz. O
