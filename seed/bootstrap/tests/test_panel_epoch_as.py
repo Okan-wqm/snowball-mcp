@@ -106,20 +106,33 @@ class EntryNotRunnableTest(unittest.TestCase):
     def test_the_reason_and_the_runs_own_status(self):
         # as_111_name_changed as_111_name_uncited as_111_status_ok as_111_reason_first as_111_order_before_control
         # as_111_output_kept as_111_kept_uncited as_111_cycle_stops as_111_status_not_tightening as_111_status_everywhere
+        # as_111_test_line_269
         text = cited("26r", 64, 70)
         for words in ("- (1) Neden `entry_not_runnable`'dır; ad (Kurucu'nun), iki kod ve kural kurulduğu gibi benimsendi "
                       "(`runner/organs.py:76-77`, `organs.py:144-145`).",
-                      "Koşunun kendi `status`'u `entry_not_runnable`'dır, `valid` yanlıştır, `reasons` onunla biter, "
-                      "kırmızı kontrol yeşil kaldıysa `red_control_green`'den sonra (`tests/test_organs.py:274-278`).",
-                      "`exit` kodu taşır; `output` `{sha256: null, reasons: [run_invalid]}`'dır, hiçbir şey tutulmaz "
-                      "(`26p:24`; kurulduğu gibi, `runner/kos.py:333-335`), devir sürer (`26p:26-27`).",
-                      "`status` yapımın sıkılaştırmasıdır (orada `ok` kalıyordu, `test_organs.py:269`; `:50`: neden "
-                      "koşununkidir) ve yalnız çağrılmış organın koşusunundur; `runner.contained`'ın öteki koşulardaki "
-                      "durumları değişmez."):
+                      "`valid` yanlıştır, `reasons` onunla biter, kırmızı kontrol yeşil kaldıysa `red_control_green`'den "
+                      "sonra.",
+                      "Hiçbir şey tutulmaz, `output` `{sha256: null, reasons: [run_invalid]}`'dır (`26p:24`; kurulduğu "
+                      "gibi, `runner/kos.py:333-335`); devir sürer (`26p:26-27`).",
+                      "`ok` olacak koşunun `status`'u `entry_not_runnable`'dır;",
+                      # review M1: the build's "status stays ok" is test_organs.py:270 at caa0d06, not :269
+                      "Bu, yapımın sıkılaştırmasıdır (orada `ok` kalıyordu, `test_organs.py:270`; `:50`), yalnız "
+                      "çağrılmış organın koşusundadır; ötekiler değişmez."):
             self.assertIn(words, text, words)
+        self.assertNotIn("`test_organs.py:269`", flat(page("26r")))
         self.assertTrue(cited("26p", 24).startswith("- Geçerli olmayan koşu (kırmızı kontrol yeşil kaldı,"))
         self.assertIn("hiçbir şey tutmaz", cited("26p", 24))
         self.assertIn("Her durumda organın girdisi nedeni adlandırır, devir sürer (`26k` T2).", cited("26p", 26, 27))
+
+    def test_a_status_that_is_already_not_ok_stays(self):
+        # as_111_breach_replaced as_111_breach_reason_dropped as_111_reason_before_breach as_111_breach_hidden
+        # as_111_breach_miscited as_111_unreadable_unsaid as_111_limit_unsaid
+        # review S1 (a tightening): a 126/127 run with another status keeps it and its reason; entry_not_runnable follows
+        text = cited("26r", 67, 70)
+        for words in ("`ok` olmayan durum (`breach:in_changed`, `contained.py:800-801`; `unreadable_output`; "
+                      "`limit_hit:*`) ve nedeni kalır, `entry_not_runnable` ondan sonradır: ihlal gizlenmez.",):
+            self.assertIn(words, text, words)
+        self.assertIn("Beyin satırları `caa0d06`'da `referee/` altındadır;", cited("26r", 55, 56))
 
     def test_every_as_built_clause_cites_the_build(self):  # as_111_name_uncited as_111_kept_uncited
         # desk rule 2026-11-30: an "adopted as built" clause cites the brain file:line at the named build commit
@@ -185,6 +198,7 @@ class EntryNotRunnableTest(unittest.TestCase):
 
 class RecordsTest(unittest.TestCase):
     def test_the_register_row(self):  # as_e759_open as_e759_opus_adopted as_e759_not_tightened as_e759_origin_dropped
+        # as_e759_line_269 as_e759_breach_replaced
         row = register_row("E759")
         for words in ("seed-111 (Kurucu raporu)", "Opus ve Sonnet paneli, iki panelin madde satırları birleşik",
                       "operatör kararı, sahibin yetkisiyle, sahibin gevşetmeme kuralı altında: Sonnet'in biçimi",
@@ -192,7 +206,11 @@ class RecordsTest(unittest.TestCase):
                       "**Sıkılaştırma** (sahibe bildirilir): koşunun kendi `status`'u `entry_not_runnable`'dır",
                       "Opus'un \"`runner.contained`'ın durumları değişmez, koşunun kendi durumu `ok` kalır\"ı "
                       "benimsenmedi:", f"\"{NOT_TAKEN}\" buraya işaret eder", "Gevşetme yok",
-                      "`2ce0115` ile geri çekildi"):
+                      "`2ce0115` ile geri çekildi", "(yapımda `ok` kalıyordu, `test_organs.py:270`)",
+                      "yalnız başka türlü `ok` olacak koşuda; durumu zaten `ok` olmayan koşunun durumu ve nedeni "
+                      "(`breach:in_changed`, beyin `caa0d06` `contained.py:800-801`; `unreadable_output`; `limit_hit:*`; "
+                      "`runner_fault` 126/127 ile gelmez) kalır, `entry_not_runnable` `reasons`'ta onlardan sonra "
+                      "eklenir, ihlal gizlenmez (PR #47 incelemesi S1);"):
             self.assertIn(words, row, words)
         self.assertTrue(row.endswith("| seed-111; seed-073; E733 | kapandı (tohum dönemi AS; organın girişinin 126'sı ve "
                                      "127'si geçerli değildir, sahibe bildirilir) |"))
@@ -208,7 +226,8 @@ class RecordsTest(unittest.TestCase):
         for words in ("Kurucu'nun bugünkü işi sürer, sırası `CHANGELOG-14`'ünkidir.",
                       "Sahibin kuralı: hiçbir şey gevşemez.", f"alınmayanın satırı \"{NOT_TAKEN}\" der.",
                       "Sıkılaştırma (sahibe bildirilir): çağrılmış organın girişinin her 126 ya da 127 çıkışı geçerli "
-                      "olmayan koşudur, `status`'u ve son nedeni `entry_not_runnable`, hiçbir şey tutulmaz, `26p:21` "
+                      "olmayan koşudur, son nedeni `entry_not_runnable` (`ok` olacak koşunun `status`'u da), hiçbir şey "
+                      "tutulmaz, `26p:21` "
                       "onlara ulaşmaz (`26r:54-80`, E759);",
                       # the report JSON no longer holds the first update: the name's origin is cited by commit
                       "Adın kökeni: beyin `caa0d06` (`referee/runner/organs.py:76-77`), `2ce0115` o yapımı geri çekti;",
@@ -236,7 +255,8 @@ class RecordsTest(unittest.TestCase):
         self.assertEqual(list(rows), ["evidence_test", "dayanak", "kurulduğu gibi", "girdi", "(1) soru", "(1) ad",
                                       "(2) soru", "(2) kabuk", "(2) kırmızı", "testler", "güncelleme, yapım",
                                       "güncelleme, tutma", "güncelleme, keskin", "güncelleme, neden",
-                                      "güncelleme, şimdiki yapım", "güncelleme, not", "açık madde"])
+                                      "güncelleme, şimdiki yapım", "güncelleme, not", "açık madde",
+                                      "inceleme S1"])
         for name in ("(1) soru", "güncelleme, neden"):
             self.assertIn(NOT_TAKEN, rows[name], name)
         for name in set(rows) - {"(1) soru", "güncelleme, neden"}:
@@ -256,6 +276,13 @@ class RecordsTest(unittest.TestCase):
                       rows["evidence_test"])
         self.assertNotIn("teyit edildi", rows["evidence_test"])
         self.assertIn("teyit edildi (`contained.py:153`, `:826`), emsal olarak benimsendi", rows["(2) kırmızı"])
+        # review M1 and S1
+        self.assertIn("(`test_organs.py:270`; Sonnet)", rows["güncelleme, yapım"])
+        self.assertNotIn("`test_organs.py:269`", " ".join(changelog()))
+        self.assertIn("sıkılaştırma (`26r:68-70`): o durum ve nedeni kalır, `entry_not_runnable` `reasons`'ta onlardan "
+                      "sonra eklenir; `breach:in_changed` (beyin `caa0d06`, `contained.py:800-801`), `unreadable_output`, "
+                      "`limit_hit:*`; `runner_fault` 126/127 ile gelmez; yalnız başka türlü `ok` olacak koşunun `status`'u "
+                      "`entry_not_runnable`'dır; ihlal gizlenmez, hiçbir şey gevşemez.", rows["inceleme S1"])
 
 
 if __name__ == "__main__":

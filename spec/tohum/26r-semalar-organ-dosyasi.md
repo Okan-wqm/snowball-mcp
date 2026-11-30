@@ -62,12 +62,12 @@ bildirilir, hiçbir şey gevşemez). Beyin satırları `caa0d06`'da `referee/` a
   sarmalayıcı geçerli kalırdı) ve ikinci bir işaret ister (stderr'in metni; sarmalayıcı, yoklama ya da bayrak, `:19-20`;
   "hiçbir şey yazılmadı"; imajın yoklanması): reddedildi.
 - (1) Neden `entry_not_runnable`'dır; ad (Kurucu'nun), iki kod ve kural kurulduğu gibi benimsendi
-  (`runner/organs.py:76-77`, `organs.py:144-145`). Koşunun kendi `status`'u `entry_not_runnable`'dır, `valid` yanlıştır,
-  `reasons` onunla biter, kırmızı kontrol yeşil kaldıysa `red_control_green`'den sonra (`tests/test_organs.py:274-278`).
-  `exit` kodu taşır; `output` `{sha256: null, reasons: [run_invalid]}`'dır, hiçbir şey tutulmaz (`26p:24`; kurulduğu
-  gibi, `runner/kos.py:333-335`), devir sürer (`26p:26-27`). `status` yapımın sıkılaştırmasıdır (orada `ok` kalıyordu,
-  `test_organs.py:269`; `:50`: neden koşununkidir) ve yalnız çağrılmış organın koşusunundur; `runner.contained`'ın öteki
-  koşulardaki durumları değişmez.
+  (`runner/organs.py:76-77`, `organs.py:144-145`). `valid` yanlıştır, `reasons` onunla biter, kırmızı kontrol yeşil
+  kaldıysa `red_control_green`'den sonra. Hiçbir şey tutulmaz, `output` `{sha256: null, reasons: [run_invalid]}`'dır
+  (`26p:24`; kurulduğu gibi, `runner/kos.py:333-335`); devir sürer (`26p:26-27`). `ok` olacak koşunun `status`'u
+  `entry_not_runnable`'dır; `ok` olmayan durum (`breach:in_changed`, `contained.py:800-801`; `unreadable_output`;
+  `limit_hit:*`) ve nedeni kalır, `entry_not_runnable` ondan sonradır: ihlal gizlenmez. Bu, yapımın sıkılaştırmasıdır
+  (orada `ok` kalıyordu, `test_organs.py:270`; `:50`), yalnız çağrılmış organın koşusundadır; ötekiler değişmez.
 - `26p:21`'in istisnası: "çıkış kodu ne olursa olsun" 126 ve 127'ye ulaşmaz. `26p:21` ile tutarlıdır: o satır
   **geçerli** koşuyu söyler; 125, 126 ve 127 kapsayıcının kodlarıdır, girişin sonucu değildir, bu koşu geçerli değildir.
 - Bedel: başlayıp kendisi 126 ya da 127 ile biten giriş çıktı tutmaz; tutulsun isteyen başka bir kodla biter. Çalıştırma

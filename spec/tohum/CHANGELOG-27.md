@@ -10,8 +10,8 @@ Okunma: bir sayfanın geçmişi aranırken
   şey gevşemez. İki panel de Kurucu'nun geri çekilen yapımını kurulduğu gibi benimser; ayrıştıkları tek yerde operatör
   (sahibin yetkisiyle) `valid: false`'ın yanında `status: ok` bırakmayanı aldı, alınmayanın satırı "seçilmedi: operatör
   kararı (kayıt)" der. Sıkılaştırma (sahibe bildirilir): çağrılmış organın girişinin her 126 ya da 127 çıkışı geçerli
-  olmayan koşudur, `status`'u ve son nedeni `entry_not_runnable`, hiçbir şey tutulmaz, `26p:21` onlara ulaşmaz
-  (`26r:54-80`, E759); hiç başlamamış girişin `valid: true` ve boş çıktıyla okunması kapanır. Adın kökeni: beyin
+  olmayan koşudur, son nedeni `entry_not_runnable` (`ok` olacak koşunun `status`'u da), hiçbir şey tutulmaz,
+  `26p:21` onlara ulaşmaz (`26r:54-80`, E759); başlamamış girişin geçerli okunması kapanır. Adın kökeni: beyin
   `caa0d06` (`referee/runner/organs.py:76-77`), `2ce0115` o yapımı geri çekti; raporun bugünkü JSON'u ilk güncellemeyi
   taşımaz. Gevşetme yok; sahip kararı gerekmez; yapım Kurucu'nundur. Yanıtlanan rapor (Opus ve Sonnet paneli, iki
   panelin madde satırları birleşik); her madde raporun yazıldığı hâliyle, kendi etiketiyle bir satırdır:
@@ -57,7 +57,7 @@ Okunma: bir sayfanın geçmişi aranırken
   - güncelleme, yapım (126/127 ile biten her organ koşusu geçersiz diye kuruldu, geri çekildi): kurulduğu gibi
     benimsendi: iki kod, kontrolünkinden sonra tek neden, `exit` durur, hiçbir şey tutulmaz (`caa0d06`:
     `organs.py:76-77`, `:144-145`, `kos.py:333-335`; Opus ve Sonnet); düzeltme: `status` nedeni taşır, yapımda
-    `status: ok` ile `valid: false` yan yana dururdu (`test_organs.py:269`; Sonnet); geri çekme o günün sayfalarına göre
+    `status: ok` ile `valid: false` yan yana dururdu (`test_organs.py:270`; Sonnet); geri çekme o günün sayfalarına göre
     doğruydu (Opus);
   - güncelleme, tutma (yapım `26p:21`'i bozar, başlayıp 127 ile biten giriş çıktısını kaybeder): yanıtlandı
     (`26r:71-74`): bilerek kaybeder; `26p:21` geçerli koşuyu söyler; `contained.py:798`'in 125'teki bedeli; `26p:24`'ün
@@ -71,6 +71,10 @@ Okunma: bir sayfanın geçmişi aranırken
     aldığı davranış (Opus ve Sonnet); test tersini tutar, yapımla Kurucu değiştirir (Sonnet);
   - güncelleme, not (evidence_test'in not cümlesi durur): not edildi: not yapımla değişir (Opus ve Sonnet);
   - açık madde (defterin f2443 (t) maddesi; f2458 ona (i126) der): yanıtlandı: cevap kurulunca kapanır, o zamana dek
-    çıkış isteğinin listesinde (Sonnet); engellemez, sıradaki dönem (Opus ve Sonnet).
+    çıkış isteğinin listesinde (Sonnet); engellemez, sıradaki dönem (Opus ve Sonnet);
+  - inceleme S1 (PR #47: durumu zaten `ok` olmayan 126/127 koşusu): sıkılaştırma (`26r:68-70`): o durum ve nedeni
+    kalır, `entry_not_runnable` `reasons`'ta onlardan sonra eklenir; `breach:in_changed` (beyin `caa0d06`,
+    `contained.py:800-801`), `unreadable_output`, `limit_hit:*`; `runner_fault` 126/127 ile gelmez; yalnız başka türlü
+    `ok` olacak koşunun `status`'u `entry_not_runnable`'dır; ihlal gizlenmez, hiçbir şey gevşemez.
   Kapsamadığı (`26r:77-80`, iki panel birleşik): başka kodla biten giriş, 125, sinyaller, 124, organ girişi olmayan
   koşular, `26r:49-53`'ün imaj ve lint aracı kuralları. `26r:1-53` ve `26p` yer değiştirmedi.
