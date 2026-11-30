@@ -25,7 +25,7 @@ ile Aşama 1'in MF1, MF5, MF6'sı arasında parti yoktur: o ilk okuyucuların ha
 - **Kap.** Önerinin kabı organın çıktı listesidir: koşu sonuçlarında (`results`) tutulur, `yaz` onu hash'iyle okur (`26p`).
   `proposed_by` hakemin o çağrıya dair kendi kaydındaki organ kimliğidir, listenin bir alanı değildir.
 - **Bitti.** MF8, `yaz`'a bağlandığında ve her canlı devirde boş girdiyle koştuğunda biter; ilk gerçek girdi Aşama 1
-  MF1'dir.
+  MF1'dir. Okunuşu: `26t` (seed-112).
 
 **İzin listesi, MF9** (bağımsız inceleme ekibi kararı (2026-11-21), seed-087).
 - **Paket.** Çalışma-zamanı adayı `koş`un çıktı ağacında `candidates/<id>/package.json`'dur, `26a`'nın dört anahtarıyla
@@ -38,7 +38,7 @@ ile Aşama 1'in MF1, MF5, MF6'sı arasında parti yoktur: o ilk okuyucuların ha
   Liste `(organ_id, definition_sha256)` çiftiyle anahtarlanır. Aşama 1'de listeden çıkaran satır yoktur (gevşetme L1,
   seed-087). `accept` satır türü P1'den defter şemasındadır.
 - **Bitti.** MF9, kuralları ve bağlantısı kanıtlandığında ve ret canlı koştuğunda biter; ilk gerçek `accept` satırı
-  Aşama 1 MF5/MF6'dadır. seed-087'nin kalanları sayfanın sonundadır.
+  Aşama 1 MF5/MF6'dadır. seed-087'nin kalanları sayfanın sonundadır. "Bitti"nin okunuşu: `26t` (seed-112).
 
 **Kapalı kapının reddi** (seed-085 j; sahip kararı (2026-11-21), gevşetme L-j). Bütün nedenleri duran nedenlerden olan
 ret (`frozen:<trigger>`, `merge_paused`, `sentinel_pending`, `no_organ`, `organ_unknown:<id>`, `organ_not_listed:<id>`)

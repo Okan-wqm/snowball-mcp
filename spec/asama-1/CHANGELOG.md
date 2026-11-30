@@ -4,6 +4,10 @@ Tarih: 2026-10-29
 Okunma: bir sayfanın geçmişi aranırken
 Çapa: git geçmişi ve zincirdeki spec hash satırları
 
+- 2.2 (2026-11-30, E760; tohum dönemi AT, seed-112'ye rapor masası uzlaşısı): §1.13'ün sonunda P1'in (B)'si ve
+  "Bitti": P1 MF8'in ve MF9'un "Bitti" cümlesindeki canlı koşu `done_mf`'in koşulu değildir, P1'in (B)'sinde okunur.
+  Tohum teslimi bu sayfaları taşımaz (E180); bağlayan `tohum/26t`'dir, aşama sayfalarını satırlarıyla ya da sözleriyle
+  anar.
 - 2.2 (2026-11-23, E735; tohum dönemi AI, P1 çıkış dönemi): §1.10'un Sonnet düzeltmesi satırı çağrı başı anahtarlarını
   adlandırır (`constitutional.stage_params.fix_call_max_usd`, `fix_call_max_s`; sahip kararı (2026-11-23)); §1.13'te P3
   MF2'nin testi 59, yeni P3 MF3 sonda döngüsü ve kalkışı (test 60). Tohum teslimi bu sayfaları taşımaz (E180); bağlayan

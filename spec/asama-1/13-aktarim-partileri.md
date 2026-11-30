@@ -61,3 +61,6 @@ gelir; `docs.index` (test 44) Aşama 1 MF7'de `docs.render` ile gelir (§1.6).
 4; 29 → Aşama 1 MF7; 4 → ikinci birim ya da hedef. Tohuma: 2 (Kurucu defteri aracı), 3 (`control` komutu), 11'in ad
 denetimi (`asama-0/10` #genellik), 27 (`brain.accept`: önyükleme hakemi itme yargıcı kalır; `accept` satırını P1 MF9'un
 yazıcısıyla döngünün `yaz`'ı yazar, ilk kez Aşama 1 MF6'da), 28 (`lock.check`: önyükleme hakeminin aşama kapısı `setup/stage.json`).
+
+**P1'in (B)'si ve "Bitti"** (seed-112): P1 MF8'in ve MF9'un "Bitti" cümlesindeki canlı koşu `done_mf`'in koşulu
+değildir, P1'in (B)'sinde okunur (4. adım); bağlayan `tohum/26t`'dir, tohum teslimi bu sayfayı taşımaz (E180).
