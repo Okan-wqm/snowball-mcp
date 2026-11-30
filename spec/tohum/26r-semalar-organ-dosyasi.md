@@ -51,3 +51,30 @@ yapımını arayüz yapar (`26j:17`'nin emsali); bu sayfanın hiçbir maddesi ye
   gibi (`08:35`), hiçbir sayfada yoktur.
 - Birimin lint aracı bir adaptere `26m:23-24`'ün söylediği gibi ulaşır (tariften `deps.fetch`'le, `koş` koşusunda); bu
   sayfa onu değiştirmez.
+
+**İmaj, devam: çalıştırılamayan giriş noktası** (rapor masası uzlaşısı (2026-11-30), seed-111; sıkılaştırma, sahibe
+bildirilir, hiçbir şey gevşemez). Beyin satırları `caa0d06`'da `referee/` altındadır; `2ce0115` o yapımı geri çekti.
+- (2) Çağrılmış bir organın giriş noktasının **her** 126 ya da 127 çıkışı geçerli olmayan koşudur. Çıkış kodu docker'ın
+  başlatamadığı girişi, başlayıp kendisi 126 ya da 127 ile biten girişten ayırmaz; ikisi de bu koşudur. 126 ve 127
+  çalışma ortamının kodlarıdır (bulunamayan ya da çağrılamayan komut; docker, kabuk, `env`): kırmızı kontrol onları
+  zaten sonuç saymaz (`runner/contained.py:153`, `contained.py:826`), 125 kaynağı ne olursa olsun `runner_fault`'tur
+  (`contained.py:798`). Yalnız docker'ın başlatamadığını geçersiz saymak `:49-50`'yi gevşetir (dili eksik, başlamış bir
+  sarmalayıcı geçerli kalırdı) ve ikinci bir işaret ister (stderr'in metni; sarmalayıcı, yoklama ya da bayrak, `:19-20`;
+  "hiçbir şey yazılmadı"; imajın yoklanması): reddedildi.
+- (1) Neden `entry_not_runnable`'dır; ad (Kurucu'nun), iki kod ve kural kurulduğu gibi benimsendi
+  (`runner/organs.py:76-77`, `organs.py:144-145`). `valid` yanlıştır, `reasons` onunla biter, kırmızı kontrol yeşil
+  kaldıysa `red_control_green`'den sonra. Hiçbir şey tutulmaz, `output` `{sha256: null, reasons: [run_invalid]}`'dır
+  (`26p:24`; kurulduğu gibi, `runner/kos.py:333-335`); devir sürer (`26p:26-27`). `ok` olacak koşunun `status`'u
+  `entry_not_runnable`'dır; `ok` olmayan durum (`breach:in_changed`, `contained.py:800-801`; `unreadable_output`;
+  `limit_hit:*`) ve nedeni kalır, `entry_not_runnable` ondan sonradır: ihlal gizlenmez. Bu, yapımın sıkılaştırmasıdır
+  (orada `ok` kalıyordu, `test_organs.py:270`; `:50`), yalnız çağrılmış organın koşusundadır; ötekiler değişmez.
+- `26p:21`'in istisnası: "çıkış kodu ne olursa olsun" 126 ve 127'ye ulaşmaz. `26p:21` ile tutarlıdır: o satır
+  **geçerli** koşuyu söyler; 125, 126 ve 127 kapsayıcının kodlarıdır, girişin sonucu değildir, bu koşu geçerli değildir.
+- Bedel: başlayıp kendisi 126 ya da 127 ile biten giriş çıktı tutmaz; tutulsun isteyen başka bir kodla biter. Çalıştırma
+  biti tanımda yoktur (`:24-25`): `/in` altındaki dosyayı komut diye adlandıran girişin 126'sı da budur.
+- Düzeltme: `:10-11`'in "bu sayfanın hiçbir maddesi yeni bir sıkılaştırma değildir"i ve `:45`'in "kurulduğu gibi
+  benimsendi"si `:49-50` için tutmaz: kurulan koşuda böyle bir kural yoktu; `:49-50` ve bu madde sıkılaştırmadır.
+- Kapsamadığı: dili eksik olup başka bir kodla biten giriş (1'e çeviren sarmalayıcı, yorumlayıcının 1'i) geçerlidir,
+  kodu girdidedir (`26p:21-23`); 125 (`runner_fault`), sinyal (128+n), 124 ve öteki kodlar değişmez; organ girişi
+  olmayan koşular (lint, test, aday, yeniden koşu, mutasyon, nöbetçi, kırmızı kontrol) ve `:49-53`'ün imaj ve lint aracı
+  kuralları değişmez. `entry_not_runnable` organ koşusunun dizindeki nedenidir, kapı nedeni ya da `cause` değildir.
