@@ -418,6 +418,9 @@ class CensusFormTest(unittest.TestCase):
                 self.assertTrue(message.startswith("census_invalid: setup/summary.json targets[1].census"), message)
                 for rule in good["rules"]:  # a rule is named by its index, never by its id (`29e`)
                     self.assertNotIn(rule["rule_id"], message)
+        with self.assertRaises(config.ConfigError) as caught:  # an empty set is refused as one, not by a later rule
+            self.load(dict(COPY, census=dict(good, rules=[])))
+        self.assertIn("rules must be a non-empty list", str(caught.exception))
         with self.assertRaises(config.ConfigError):  # units against the target's own candidates: the toy has none
             self.load(dict(TOY, census=dict(census_of("census"), rules=[{"rule_id": "yoda", "units": ["src"]}])))
 
