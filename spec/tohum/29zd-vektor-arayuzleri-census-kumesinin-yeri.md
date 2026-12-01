@@ -26,14 +26,14 @@ gevşemez). `29za:40-43`'ün kümenin yerini söyleyen sözlerinin ("kendi ağac
   `targets[]`'ın tek okuyucusuyla okur (`29s` "Hedefler"); başka yerden, çağırandan asla (`29za:44-46`). `referee/`
   hiçbir hedefin kümesini tutmaz: türe göre tablo yok, oyuncağınki de yok (yedisi de taşınır, her tür için tek kural),
   kural başı birim tablosu yok; `kind` küme seçmez. `referee/` puanlayıcıyı ve kütüphaneyi tutar.
-- (4) **Kanıt.** Bir başı yargılayan her `pull`'da önyükleme hakemi, `vectors_sha256`'yı tuttuğu gibi (`01c:62-63`),
-  her `targets[].census`'u `vector`'ünün adlandırdığı gruba eşit tutar: hedefin türünün grubu (`census` oyuncağın,
-  `29za:9-11`; `census_copy` kopyanın, `29zc:9-10`), önceki bir hedefin kümesinin adlandırmadığı, aynı araç, aynı kural
-  kimlikleri, her kuralda aynı birimler. Fark ya da grubu olmayan bir `census` koşuyu operatörün nedeniyle durdurur:
-  `census_set_differs:<hedefin targets[] sırası>`; içinde kural kimliği ya da ad yoktur (`29e:62-63`), Kurucu'ya ret
-  sayılmaz (`25:65-67` gibi).
-- Her çıkış isteğinde vektör grubu olan ve `census`'u olmayan hedef kırmızı çıkış nedenidir, `census_missing:<sıra>`:
-  çıkış aktarılamaz. Veri operatörün olduğundan Kurucu'nun ret serisine sayılmaz.
+- (4) **Kanıt.** Bir başı yargılayan her `pull`'da önyükleme hakemi, `vectors_sha256`'yı tuttuğu gibi (`01c:62-63`), her
+  `targets[].census`'u `vector`'ünün adlandırdığı gruba eşit tutar. Grup yapıldığı hedefe adla değil, türü ve
+  `base_sha`'sıyla bağlıdır (`census` `base_sha`'sı boş oyuncağa, `29za:9-11`, `29o:45-46`; `census_copy` `29zc:10`'un
+  `base_sha`'sındaki kopyaya) ve önceki bir hedef onu adlandırmamıştır; aynı araç, kural kimlikleri ve birimleri. Fark
+  ya da durduğu hedefe bağlı olmayan grup koşuyu operatörün nedeniyle durdurur: `census_set_differs:<hedefin sırası>`;
+  içinde kural kimliği ya da ad yoktur (`29e:62-63`), Kurucu'ya ret sayılmaz (`25:65-67`).
+- Her çıkış isteğinde kendine bağlı grubu olan ve `census`'u olmayan hedef kırmızı çıkış nedenidir,
+  `census_missing:<sıra>`: çıkış aktarılamaz. Veri operatörün olduğundan Kurucu'nun ret serisine sayılmaz.
 - Koşunun raporu saydığını gösterir: `census.rules_total` (`26b:43`; oyuncakta 7, `29za:11`; kopyada 186, `29za:66`)
   ve raporun yanında `census_sha256`, saydığı `census` nesnesinin RFC 8785 baytlarının sha256'sı (`26b`'nin alanları
   durur). Özetin sha256'sı zaten her imzalı sonuçtadır (`25:62-64`).

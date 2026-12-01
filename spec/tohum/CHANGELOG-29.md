@@ -19,13 +19,13 @@ Okunma: bir sayfanın geçmişi aranırken
     işaret `29za:40`'ın ilk cümlesinin sonundadır (`:42`); `29e` durur (Opus ve Sonnet); Opus'un `29za:70-80`'i:
     seçilmedi: operatör kararı (kayıt);
   - evidence_test, komut 1-2: gözlemle teyit edildi (Sonnet: `29e:55-64`'ün okuması node ile, 347 dosya, bir adla
-    tam iki dosya, listeyle hiçbiri; `generality.py` okundu, koşulmadı); Opus koşamadı (Python 3.10), grep'le aynı iki
-    dosya;
+    tam iki dosya, listeyle hiçbiri; `generality.py` okundu, koşulmadı); Opus: aynı iki dosya beyin `33e4607`'de
+    grep'le teyit edildi;
   - evidence_test, komut 3-4: teyit edildi, 7 ve 7 (Sonnet; Opus: `census.py`'nin yedi kimliği);
   - evidence_test, komut 5-8: okundu (Sonnet); `29za:13` kataloğu söyler, kümenin yerini değil;
   - gözlenen (`945322c`'nin hükmü): raporun sözüne dayanıldı, hüküm dosyası okunmadı (Opus ve Sonnet); ret doğruydu;
-  - hangi ad (çıkarım): ne teyit ne ret; liste oturuma verilmez (`29e:57-58`), cevap hangi ad olursa olsun tutar
-    (Opus ve Sonnet);
+  - hangi ad (çıkarım): ne teyit ne ret (Sonnet); liste oturuma verilmez (`29e:57-58`), cevap hangi ad olursa olsun
+    tutar (Opus ve Sonnet);
   - nerede durur, tablo: teyit edildi (beyin `33e4607`, `referee/cases/census.py`; Opus ve Sonnet);
   - nerede durur, mutant: teyit edildi (`referee/tests/mutants/cases.json`'un bir mutantı; Opus ve Sonnet); `29e`
     `referee/`'nin her dosyasını okur (`29zd:49-50`);
@@ -61,7 +61,10 @@ Okunma: bir sayfanın geçmişi aranırken
   - cevaba dek, çıkış isteği: doğrudur; istek dönemden ve küme `referee/`'den kalkınca (Opus ve Sonnet);
   - cevaba dek, kod push'ları: doğrudur; hiçbir push bu cevabı beklemez (Opus ve Sonnet);
   - cevaba dek, vektör: tartışılmadı, kimlikler kopyanındır; `census_copy` vakaları `purpose`'un yanında yapılı
-    `units` alır (`29zd:40-41`; Sonnet); Opus'un "vektör değişmez"i: seçilmedi: operatör kararı (kayıt).
+    `units` alır (`29zd:40-41`; Sonnet); Opus'un "vektör değişmez"i: seçilmedi: operatör kararı (kayıt);
+  - inceleme S2 (PR #49: grup türe bağlıydı, hedefe değil): sıkılaştırma (`29zd:29-36`): grup yapıldığı hedefe adla
+    değil, türü ve `base_sha`'sıyla bağlıdır; başka bir hedefte duran grup `census_set_differs:<sıra>` ile durdurur,
+    kendine bağlı grubu olup `census`'u olmayan hedef çıkışta `census_missing:<sıra>`'dır; hiçbir şey gevşemez.
   İşaretler (sözler durur, satır kaymaz): `29za:42` (ilk cümlenin sonu), `26c:32` (satırın biçimi), `26q:74` (payda),
   `29d:57` (grubun `units`'i); `27:55` kümenin yerini ya da satırın biçimini söylemez, işaret almadı. Kapsamadığı ve
   reddedilenler `29zd`'dedir. `29e`, tanımlayıcı listesi ve `29za:13` değişmedi; istisna eklenmedi.

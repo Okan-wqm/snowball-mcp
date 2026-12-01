@@ -34,6 +34,7 @@ VECTORS = BOOT / "vectors"
 R113 = "seed-113-the-copys-census-set-the-pages-keep-in-the-referees-tree-carries-a-name-genellik-refuses"
 NOT_TAKEN = "seçilmedi: operatör kararı (kayıt)"
 PAGE = "29zd-vektor-arayuzleri-census-kumesinin-yeri.md"
+BASE_SHA = "4f479013a42f4b750e0784cc2500bd17d932af1a"  # the copy's base_sha the census_copy group was derived at (29zc:10)
 UNITS = ["platform/libs/outbox", "libs/storage", "web/modules/messaging-module", "web/modules/hr-module"]
 # sha256 of the operator's census objects as the builder wrote them (`census-AU.json`, indent 2, one newline):
 # the summary the operator writes at delivery carries exactly these
@@ -116,7 +117,7 @@ def operator_objects() -> dict:
 
 TOY = {"id": "toy", "repo": "owner/toy", "kind": "toy", "base_sha": None, "identifiers": [], "excluded_paths": [],
        "unit_candidates": ["textkit"]}
-COPY = {"id": "copy", "repo": "owner/copy", "kind": "copy", "base_sha": "c" * 40, "identifiers": ["Zorbalix"],
+COPY = {"id": "copy", "repo": "owner/copy", "kind": "copy", "base_sha": BASE_SHA, "identifiers": ["Zorbalix"],
         "excluded_paths": [], "unit_candidates": list(UNITS)}
 BASE = {"seed_commit": "a" * 40, "seed_tree_sha256": "b" * 64}
 
@@ -229,16 +230,18 @@ class PageTest(unittest.TestCase):
 
     def test_4_the_proof_at_every_judged_pull_and_at_every_exit(self):
         # au_check_exit_only au_reason_names_rule au_founder_rejected au_missing_transferable au_missing_streak_page
-        # au_sha_dropped au_units_vector_unsaid au_group_kind_unsaid
+        # au_sha_dropped au_units_vector_unsaid au_group_kind_unsaid au_s2_bound_by_name au_s2_page_kind_only
         text = cited("29zd", 29, 41)
         for words in ("- (4) **Kanıt.** Bir başı yargılayan her `pull`'da önyükleme hakemi, `vectors_sha256`'yı tuttuğu "
-                      "gibi (`01c:62-63`), her `targets[].census`'u `vector`'ünün adlandırdığı gruba eşit tutar: hedefin "
-                      "türünün grubu (`census` oyuncağın, `29za:9-11`; `census_copy` kopyanın, `29zc:9-10`), önceki bir "
-                      "hedefin kümesinin adlandırmadığı, aynı araç, aynı kural kimlikleri, her kuralda aynı birimler.",
-                      "Fark ya da grubu olmayan bir `census` koşuyu operatörün nedeniyle durdurur: "
-                      "`census_set_differs:<hedefin targets[] sırası>`; içinde kural kimliği ya da ad yoktur "
-                      "(`29e:62-63`), Kurucu'ya ret sayılmaz (`25:65-67` gibi).",
-                      "- Her çıkış isteğinde vektör grubu olan ve `census`'u olmayan hedef kırmızı çıkış nedenidir, "
+                      "gibi (`01c:62-63`), her `targets[].census`'u `vector`'ünün adlandırdığı gruba eşit tutar.",
+                      # review S2 (PR #49, a tightening): a group is bound to the target it was made from, not to a kind
+                      "Grup yapıldığı hedefe adla değil, türü ve `base_sha`'sıyla bağlıdır (`census` `base_sha`'sı boş "
+                      "oyuncağa, `29za:9-11`, `29o:45-46`; `census_copy` `29zc:10`'un `base_sha`'sındaki kopyaya) ve "
+                      "önceki bir hedef onu adlandırmamıştır; aynı araç, kural kimlikleri ve birimleri.",
+                      "Fark ya da durduğu hedefe bağlı olmayan grup koşuyu operatörün nedeniyle durdurur: "
+                      "`census_set_differs:<hedefin sırası>`; içinde kural kimliği ya da ad yoktur (`29e:62-63`), "
+                      "Kurucu'ya ret sayılmaz (`25:65-67`).",
+                      "- Her çıkış isteğinde kendine bağlı grubu olan ve `census`'u olmayan hedef kırmızı çıkış nedenidir, "
                       "`census_missing:<sıra>`: çıkış aktarılamaz. Veri operatörün olduğundan Kurucu'nun ret serisine "
                       "sayılmaz.",
                       "`census.rules_total` (`26b:43`; oyuncakta 7, `29za:11`; kopyada 186, `29za:66`) ve raporun yanında "
@@ -251,6 +254,8 @@ class PageTest(unittest.TestCase):
         self.assertIn("bir başı yargılayan her `pull`'da kendi hash'leriyle karşılaştırır", cited("01c", 62, 63))
         self.assertIn("oyuncak hedefin ESLint yapılandırmasında etkin yedi kural", cited("29za", 9, 11))
         self.assertIn("**`census_copy`**", cited("29zc", 9, 10))
+        self.assertIn(f"`base_sha` `{BASE_SHA}`", cited("29zc", 10))
+        self.assertIn("oyuncak kurulumda boştur (`null`)", cited("29o", 45, 46))
         self.assertIn("`why` hedefi ve adı yalnız sırasıyla söyler", cited("29e", 62, 63))
         self.assertIn("Kurucu'ya ret sayılmaz", cited("25", 65, 67))
         self.assertIn("`census` `{rules_total, rules_covered, misses}`", cited("26b", 43))
@@ -481,6 +486,26 @@ class CensusCheckTest(unittest.TestCase):
         self.assert_differs(0, dict(TOY, census=dict(self.toy["census"], vector="census_toy")), self.copy)
         second = with_census(dict(COPY, id="copy2", repo="owner/copy2"), census_of("census_copy"))
         self.assert_differs(2, self.toy, self.copy, second)  # one group is one target's set
+
+    def test_s2_a_group_is_bound_to_its_own_target(self):  # au_s2_binding_kind_only au_s2_missing_kind_only
+        # au_s2_binding_table
+        # review S2 (PR #49, a tightening): the group is bound to the target it was made from by kind and base_sha
+        other = dict(COPY, id="copy2", repo="owner/copy2", base_sha="c" * 40)
+        misbound = with_census(other, census_of("census_copy"))
+        self.assert_differs(2, self.toy, COPY, misbound)  # the copy's group on a second copy target
+        self.assert_differs(1, self.toy, misbound, COPY)  # whatever the order
+        self.assert_differs(1, self.toy, with_census(dict(COPY, base_sha="c" * 40), census_of("census_copy")))
+        self.assert_differs(0, with_census(dict(TOY, base_sha="d" * 40), census_of("census")), self.copy)
+        # at the exit the target the group is bound to owes its set, however another target holds it
+        self.assertEqual(self.referee.check(self.toy, COPY, other), ["census_missing:1"])
+        self.assertEqual(self.referee.check(self.toy, other, COPY), ["census_missing:2"])
+        self.assertEqual(self.referee.check(self.toy, self.copy, other), [])  # its own group comes with its epoch
+        self.assertEqual(self.referee.check(dict(TOY, base_sha="d" * 40), self.copy), [])
+        self.assertEqual(cli.CENSUS_GROUPS, {"census": ("toy", None), "census_copy": ("copy", BASE_SHA)})
+        group = seed_vectors()["census_copy"]
+        self.assertIn(f" at {BASE_SHA}", group["source"])
+        record = json.loads((BOOT / "local" / "census_copy.json").read_text(encoding="utf-8"))
+        self.assertEqual(record["base_sha"], BASE_SHA)
         bare = Referee(self, vectors=None)
         with self.assertRaises(config.ConfigError) as caught:
             bare.check(self.toy)
@@ -490,7 +515,7 @@ class CensusCheckTest(unittest.TestCase):
         self.assertEqual(self.referee.check(TOY, COPY), ["census_missing:0", "census_missing:1"])
         self.assertEqual(self.referee.check(self.toy, COPY), ["census_missing:1"])
         self.assertEqual(self.referee.check(TOY, self.copy), ["census_missing:0"])
-        second = dict(COPY, id="copy2", repo="owner/copy2")
+        second = dict(COPY, id="copy2", repo="owner/copy2", base_sha="c" * 40)
         self.assertEqual(self.referee.check(self.toy, self.copy, second), [])  # its own group comes with its epoch
         self.assertEqual(Referee(self, vectors=None).check(TOY, COPY), [])  # no group, nothing to miss
         self.assertEqual(Referee(self, vectors={"census": seed_vectors()["census"]}).check(TOY, COPY),
@@ -533,7 +558,7 @@ class CensusCheckTest(unittest.TestCase):
                 self.assertEqual(case["units"], record[rule])
                 self.assertTrue(case["purpose"].endswith("enabled in: " + ", ".join(case["units"]) + "."))
         self.assertFalse(any("units" in case for case in seed_vectors()["census"]["cases"]))
-        self.assertEqual(cli.CENSUS_GROUPS, {"census": "toy", "census_copy": "copy"})
+        self.assertEqual(set(cli.CENSUS_GROUPS), {"census", "census_copy"})
 
 
 class PullAndExitTest(unittest.TestCase):
@@ -549,7 +574,7 @@ class PullAndExitTest(unittest.TestCase):
     def summary(self, census: dict | None) -> None:
         path = self.flow.referee / "setup" / "summary.json"
         doc = json.loads(path.read_text())
-        doc["targets"] = [dict(doc["targets"][0], unit_candidates=list(UNITS))]
+        doc["targets"] = [dict(doc["targets"][0], unit_candidates=list(UNITS), base_sha=BASE_SHA)]
         if census is None:
             doc["targets"][0].pop("census", None)
         else:
@@ -624,6 +649,7 @@ class PullAndExitTest(unittest.TestCase):
 
 class RecordsTest(unittest.TestCase):
     def test_the_register_row(self):  # au_e761_open au_e761_tightening_unsaid au_e761_opus_unmarked au_e761_docstring
+        # au_e761_s2_dropped
         # au_e761_live_unsaid
         row = register_row("E761")
         for words in ("seed-113 (Kurucu raporu)", "Opus ve Sonnet paneli, iki panelin madde satırları birleşik",
@@ -634,7 +660,9 @@ class RecordsTest(unittest.TestCase):
                       "Opus'un `vector`'süz biçimi, yalnız çıkışta `census_mismatch:<id>`'si, \"vektör değişmez\"i ve "
                       "`29za:70-80` yeri benimsenmedi", f"\"{NOT_TAKEN}\" buraya işaret eder",
                       "canlı döngünün aktarılmış Aşama 0 ağacı yeni anahtarı reddetmez (okundu)",
-                      "Gevşetme yok, sahip kararı gerekmez."):
+                      "Gevşetme yok, sahip kararı gerekmez.",
+                      "PR #49 incelemesi (sıkılaştırma, hiçbir şey gevşemez): S2, grup türe değil yapıldığı hedefe "
+                      "bağlıdır, adla değil, türü ve `base_sha`'sıyla"):
             self.assertIn(words, row, words)
         self.assertTrue(row.endswith("| seed-113; E744; E743 | kapandı (tohum dönemi AU; küme hedef başına operatör "
                                      "verisidir, önyükleme hakemi onu vektöre tutar, sahibe bildirilir) |"))
@@ -666,7 +694,8 @@ class RecordsTest(unittest.TestCase):
 
     def test_every_item_of_seed_113_and_the_options_not_taken(self):
         # au_113_items_dropped au_113_opus_vector_unmarked au_113_opus_mismatch_unmarked au_113_opus_vector_change_unmarked
-        # au_113_opus_place_unmarked au_113_chosen_marked au_113_pointers_unsaid
+        # au_113_opus_place_unmarked au_113_chosen_marked au_113_pointers_unsaid au_s2_cl_row_dropped au_113_which_name_both
+        # au_113_preamble_carried
         rows = items(R113)
         self.assertEqual(list(rows), ["ref", "evidence_test, komut 1-2", "evidence_test, komut 3-4",
                                       "evidence_test, komut 5-8", "gözlenen", "hangi ad", "nerede durur, tablo",
@@ -676,7 +705,14 @@ class RecordsTest(unittest.TestCase):
                                       "okunuş (a), biçim", "okunuş (a), sha256'lı dosya", "okunuş (a), yazan",
                                       "okunuş (a), okuyan", "okunuş (a), oyuncağın yedisi", "okunuş (a), payda",
                                       "okunuş (a), taslak", "okunuş (b)", "okunuş (c)", "cevaba dek, çıkış isteği",
-                                      "cevaba dek, kod push'ları", "cevaba dek, vektör"])
+                                      "cevaba dek, kod push'ları", "cevaba dek, vektör", "inceleme S2"])
+        self.assertIn("sıkılaştırma (`29zd:29-36`): grup yapıldığı hedefe adla değil, türü ve `base_sha`'sıyla "
+                      "bağlıdır; başka bir hedefte duran grup `census_set_differs:<sıra>` ile durdurur, kendine bağlı "
+                      "grubu olup `census`'u olmayan hedef çıkışta `census_missing:<sıra>`'dır; hiçbir şey gevşemez.",
+                      rows["inceleme S2"])
+        # only Part A rows: who said "neither confirmed nor denied", and no panel's preamble
+        self.assertIn("ne teyit ne ret (Sonnet);", rows["hangi ad"])
+        self.assertNotIn("Python", rows["evidence_test, komut 1-2"])
         marked = {"ref": "Opus'un `29za:70-80`'i: " + NOT_TAKEN,
                   "okunuş (a), biçim": "Opus'un `vector`'süz biçimi: " + NOT_TAKEN,
                   "okunuş (a), taslak": "Opus'un yalnız çıkışta `census_mismatch:<id>`'si: " + NOT_TAKEN,

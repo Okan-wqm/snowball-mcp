@@ -413,9 +413,11 @@ def operator_hashes(root: Path, summary_cfg: config.Summary) -> dict[str, Any]:
     return found
 
 
-# The seed's census vector groups and the kind of target each one is made from (`29za:9-11` the toy's, `29zc:9-10` the
-# copy's; `29zd` (2)). A later group comes with the seed epoch that commits it, and with its row here.
-CENSUS_GROUPS = {"census": "toy", "census_copy": "copy"}
+# The seed's census vector groups, each bound to the target it is made from by that target's kind and `base_sha`, never
+# by a name (`29zd` (4), review S2 of PR #49): the toy's, whose summary `base_sha` is null (`29za:9-11`, `29o:45-46`), and
+# the copy's at the `base_sha` the group was derived at (`29zc:10`, the group's `source`). A later group comes with the
+# seed epoch that commits it, and with its row here.
+CENSUS_GROUPS = {"census": ("toy", None), "census_copy": ("copy", "4f479013a42f4b750e0784cc2500bd17d932af1a")}
 CENSUS_CMD = ("python", "-m", "cases.build", "produce")  # `29za:24-25`: `python -m cases.build produce <tool> <rule>`
 
 
@@ -458,11 +460,12 @@ def census_groups(root: Path) -> dict[str, tuple[str, dict[str, frozenset[str] |
 
 def census_check(root: Path, summary_cfg: config.Summary) -> list[str]:
     """`29zd` (4), beside the vectors' hash at every pull that judges a head: each ``targets[].census`` is held equal to
-    the seed's group its ``vector`` names, a group of the target's kind (`CENSUS_GROUPS`) that no earlier target's
-    census names, with the same tool, the same rule ids and for each rule the same units. A difference, or a census
-    with no such group, stops the run with the operator's reason ``census_set_differs:<index of the target>``: no rule
-    id in it, and never the Founder's rejection. Returns what every exit request hears (`29zd` (4)):
-    ``census_missing:<index>`` for each target with no census whose kind has a group no target's census names."""
+    the seed's group its ``vector`` names, a group bound to that very target (its kind and `base_sha`, `CENSUS_GROUPS`)
+    that no earlier target's census names, with the same tool, the same rule ids and for each rule the same units. A
+    difference, or a census on a target its group is not bound to, stops the run with the operator's reason
+    ``census_set_differs:<index of the target>``: no rule id in it, and never the Founder's rejection. Returns what
+    every exit request hears (`29zd` (4)): ``census_missing:<index>`` for each target with no census to which a group of
+    the seed is bound."""
     groups = census_groups(root)
     targets = summary_cfg.targets or ()
     named: set[str] = set()
@@ -471,14 +474,14 @@ def census_check(root: Path, summary_cfg: config.Summary) -> list[str]:
             continue
         group = groups.get(t.census.vector)
         rules = {r.rule_id: None if r.units is None else frozenset(r.units) for r in t.census.rules}
-        if (group is None or CENSUS_GROUPS[t.census.vector] != t.kind or t.census.vector in named
+        if (group is None or CENSUS_GROUPS[t.census.vector] != (t.kind, t.base_sha) or t.census.vector in named
                 or (t.census.tool, rules) != group):
             raise config.ConfigError(f"census_set_differs:{i}: setup/summary.json targets[{i}].census is not the "
                                      "seed's vector group it names (its tool, rule ids and units per rule; `29zd`); "
                                      "the operator's to fix, never the Founder's rejection")
         named.add(t.census.vector)
-    unnamed = {CENSUS_GROUPS[name] for name in groups if name not in named}
-    return [f"census_missing:{i}" for i, t in enumerate(targets) if t.census is None and t.kind in unnamed]
+    bound = {CENSUS_GROUPS[name] for name in groups}  # the targets the seed's groups are made from
+    return [f"census_missing:{i}" for i, t in enumerate(targets) if t.census is None and (t.kind, t.base_sha) in bound]
 
 
 def exam_faults_in_force(repo: Path, summary_cfg: config.Summary, faults: list[config.ExamFault]) -> list[str]:
