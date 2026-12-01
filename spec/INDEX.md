@@ -111,6 +111,7 @@ Okunma: sayfa ararken; görev seçmek için `tohum/00b-gorev-haritasi.md`
 | `tohum/29za-vektor-arayuzleri-asama-1-cikisi.md` | Vektör Arayüzleri: Aşama 1 Çıkışının Sayımı ve Saldırgan Set | `cases.build` ve `exit.sample` yazılırken ve Aşama 1 çıkış partisi tasarlanırken |
 | `tohum/29zb-vektor-arayuzleri-p1-durum-dosyalari.md` | Vektör Arayüzleri: P1'in Durum Dosyalı Kökü | P1 MF8'in kökü yazılırken ve `root_files` grubu okunurken |
 | `tohum/29zc-vektor-arayuzleri-kopyanin-census-vektoru.md` | Vektör Arayüzleri: Kopyanın `census` Vektörü | kopya hedefin K0 sayımı okunurken ve `census_copy` grubu okunurken |
+| `tohum/29zd-vektor-arayuzleri-census-kumesinin-yeri.md` | Vektör Arayüzleri: Koşan Hakemin `census` Kümesinin Yeri | bir hedefin `census` kümesi yazılırken, okunurken ve denetlenirken |
 | `tohum/30-guvenlik-katalogu.md` | Güvenlik Kataloğu: İlkeler, Zamanlama, Ortak Kader | her güvenlik işinde, her bildirimde ve yeni bir hedefe bağlanırken |
 | `tohum/30a-katalog-erisim-ve-enjeksiyon.md` | Güvenlik Kataloğu I: Erişim, Kimlik, Enjeksiyon, Web | kapsam bu sınıflara dokunduğunda; güvenlik avcısı, Kurucu ve K6 düzeltme işinde |
 | `tohum/30b-katalog-kiracilik-ve-graphql.md` | Güvenlik Kataloğu II: Çok Kiracılık, GraphQL, Kaynak Tüketimi | profil `tenancy.model` `none` değilse ya da hedef GraphQL sunuyorsa; güvenlik avcısı ve K6 işinde |
@@ -128,6 +129,7 @@ Okunma: sayfa ararken; görev seçmek için `tohum/00b-gorev-haritasi.md`
 | `tohum/31g-karar-rehberi.md` | Mimari İlkeler VII: Karar Rehberi | aşağıdaki durumlardan biri ortaya çıktığında, `decision` satırı yazılmadan önce |
 | `tohum/31h-catismalar-ve-tarama.md` | Mimari İlkeler VIII: Çatışmalar ve Tarama Sinyalleri | iki ilke aynı durumda farklı yön gösterdiğinde; bir repo ilkeler açısından taranırken; rakip bir tasarımı çürütmeye çalışırken |
 | `tohum/CHANGELOG.md` | Değişiklik Günlüğü — Tohum | bir sayfanın geçmişi aranırken |
+| `tohum/CHANGELOG-29.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Sekizinci Kayıtları | bir sayfanın geçmişi aranırken |
 | `tohum/CHANGELOG-28.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Yedinci Kayıtları | bir sayfanın geçmişi aranırken |
 | `tohum/CHANGELOG-27.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Altıncı Kayıtları | bir sayfanın geçmişi aranırken |
 | `tohum/CHANGELOG-26.md` | Değişiklik Günlüğü — Tohum, 2.2'nin Yirmi Beşinci Kayıtları | bir sayfanın geçmişi aranırken |

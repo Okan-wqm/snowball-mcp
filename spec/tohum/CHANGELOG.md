@@ -4,6 +4,7 @@ Tarih: 2026-10-29 · Sürüm: 2.2
 Okunma: bir sayfanın geçmişi aranırken
 Çapa: git geçmişi ve zincirdeki spec hash satırları
 
+- 2.2 (2026-12-01, E761; tohum dönemi AU, seed-113'e rapor masası uzlaşısı: bir hedefin `census` kümesi operatörün verisidir, hedef başına `setup/summary.json` `targets[].census`'tadır, `referee/` hiçbir hedefin kümesini tutmaz, önyükleme hakemi onu her yargılayan `pull`'da vektöre tutar, yeni `29zd`; `29e` değişmez; hiçbir şey gevşemez): `CHANGELOG-29.md`; başında **İlk iş**.
 - 2.2 (2026-11-30, E760; tohum dönemi AT, seed-112'ye rapor masası uzlaşısı: parti MF'si `done_mf`'e kuralları ve bağlantısı önyükleme hakeminde kanıtlanınca girer, `26j`'nin MF8 ve MF9 canlı koşusu P1'in (B)'sinde okunur, yeni `26t`; P1'in (B)'si MF8'in ve MF9'un koşullarını okur; hiçbir şey gevşemez): `CHANGELOG-28.md`; başında **İlk iş**.
 - 2.2 (2026-11-30, E759; tohum dönemi AS, seed-111'e rapor masası uzlaşısı: çağrılmış organın giriş noktasının her 126 ya da 127 çıkışı geçerli olmayan koşudur, `entry_not_runnable`, `26p:21`'in istisnası, `26r`'nin sonu; hiçbir şey gevşemez): `CHANGELOG-27.md`; başında **İlk iş**.
 - 2.2 (2026-11-29, E757–E758; tohum dönemi AR, seed-109 ve seed-110'a rapor masası uzlaşısı: okunmamış olgu, okunmamış olgulu `green` ya da `flaky` bitmez, `29j`'nin sonu; aday kimliğinin tek biçimi, noktalı hazır aday reddedilir, `29u`'nun sonu; hiçbir şey gevşemez): `CHANGELOG-26.md`; başında **İlk iş**.
