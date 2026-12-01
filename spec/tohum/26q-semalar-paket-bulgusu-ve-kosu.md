@@ -71,7 +71,7 @@ gibi benimsendi" Kurucu'nun yapımını arayüz yapar (`26j:17`'nin emsali); say
 - (9) Önyükleme hakemi iki dosyalı komutu, sahibi MF4 olan `match` vektörlerine (`26e:21`, `29d:52-53`) uygular ve
   `hits`'i kendi tuttuğu değerlere karşı yargılar (`29a:67`); `/vec/cases.json` yalnız veri vektörlerinin girdileridir,
   onun bir grep'i hakemin kendi yargısını göstermez. Orada kırmızı olabilir.
-- (10) Payda: `rules_total` hedefin `census` vektörünün kural kümesidir (`29za:9-22`; oyuncakta `eslint`'in yedi
+- (10) Payda: `rules_total` hedefin `census` vektörünün kural kümesidir (`29za:9-22`; koşuda okunan küme `targets[].census`'tur, `29zd`; oyuncakta `eslint`'in yedi
   kuralı), ne kütüphanenin kuralları ne koşunun vakaları; vektör aracını adlandırır, payda araç başınadır. `26e:72-73` aynı
   kümeyi söyler. Kütüphanenin üretemediği vektör kuralı paydada kalır, kırmızı nedendir (`29za:12-13`).
   Kümenin dışındaki bir kuralın vakası `rules_total`'a ve `rules_covered`'a bir şey eklemez, yine de vakadır: `n`'de,

@@ -54,4 +54,4 @@ tohum sabitlemez. `secrets`'tan `diffguard`'a grupların komutları, girdileri, 
 Aşama 0'da koşmaz ve çıkışta sayılmaz.
 
 Kopya hedefin `census` vektörü (`census_copy`, E744) Aşama 1 çıkışının ikinci grubudur, arayüzü `29zc`'dir; sahibi
-`census`'unki gibi çıkış partisidir.
+`census`'unki gibi çıkış partisidir. Vakalarının `units`'i ve kümenin koşudaki yeri `29zd`'dedir (seed-113).
