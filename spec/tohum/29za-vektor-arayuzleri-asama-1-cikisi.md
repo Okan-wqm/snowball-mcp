@@ -39,7 +39,7 @@ snapshot kanaryası (test 16) Aşama 4'e taşınır; `asama-4/13` onu zaten tekr
 gibi benimsendi; gevşetme yok). `26q` (10)'un ve bu sayfanın `29za:9-29`'unun devamıdır; `26q` 80 satırdadır.
 - (1) Küme hakemin kendisinindir: hakem onu kendi ağacında hedefin `kind`'ıyla anahtarlı tutar (`setup/summary.json`'un
   `targets[].kind`'ı, `26c:30-31`; `29z:25`); koşuda tohumun vektör dosyalarından, politikadan, `state_root`'tan ya da
-  hedeften okumaz (`29za:9` "hakemin tarafında sabittir", `29za:28-29`, `26q:74-80`). Hiçbir dosya okunmadığı için
+  hedeften okumaz (`29za:9` "hakemin tarafında sabittir", `29za:28-29`, `26q:74-80`). Yerine geçen: `29zd` (seed-113). Hiçbir dosya okunmadığı için
   dosya ya da anahtar adı yoktur: tohumun `census` vektörü kümenin dayanağı ve test girdisidir, koşu girdisi değildir.
 - (1) Koşuda puanlama (döngü ya da çıkış) hedefin türü için hakemin kendi kümesi üzerinden sayar, asla çağıranın verdiği
   bir küme üzerinden değil; puanlayıcının çağırandan aldığı `--census` girdisi (beynin `94517ab`'sında
