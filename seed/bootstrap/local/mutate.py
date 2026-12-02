@@ -464,6 +464,26 @@ MUTANTS = [
     ("founder_effort_not_used", "seed/founder/entrypoint.sh",
      '  ${FOUNDER_EFFORT:+--effort "$FOUNDER_EFFORT"} \\\n', '',
      "the entrypoint never passes the effort to the CLI"),
+    # the Founder's advisor model (owner 2026-12-02)
+    ("founder_advisor_not_passed", "seed/founder/launch.py",
+     '               *(["-e", f"FOUNDER_ADVISOR={advisor}"] if advisor else []),\n', '',
+     "the launcher drops the advisor it was asked for"),
+    ("founder_advisor_not_used", "seed/founder/entrypoint.sh",
+     '  ${FOUNDER_ADVISOR:+--advisor "$FOUNDER_ADVISOR"} \\\n', '',
+     "the entrypoint never passes the advisor to the CLI"),
+    ("founder_advisor_unchecked", "seed/founder/launch.py",
+     '    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,62}", value):', '    if not value:',
+     "an advisor value the entrypoint would split or drop is taken"),
+    ("founder_session_drops_advisor", "seed/founder/launch.py",
+     "        cmd = self.capsule_argv(stamp, model, max_turns, budget_usd, effort, advisor)",
+     "        cmd = self.capsule_argv(stamp, model, max_turns, budget_usd, effort)",
+     "the session starts the capsule without the advisor it was given"),
+    ("founder_advisor_not_given_to_the_session", "seed/founder/launch.py",
+     'getattr(args, "effort", None), getattr(args, "advisor", None))', 'getattr(args, "effort", None))',
+     "the cycle never hands the advisor to the session"),
+    ("founder_advisor_not_recorded", "seed/founder/launch.py",
+     ' "advisor": getattr(args, "advisor", None),', '',
+     "the cycle's line never names the advisor the session ran with"),
     # cost row: the model and the token totals the CLI reported (owner 2026-11-13, Y12)
     ("cost_row_drops_tokens", "seed/founder/launch.py",
      '            f"tokens {counts}, per model:', '            f"tokens, per model:',
@@ -3564,10 +3584,12 @@ MUTANTS = [
     ("loop_note_after_the_session", "seed/founder/launch.py",
      "        self.loop_note(stamp)\n        self.mirror_note(stamp, prior)\n"
      "        sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, "
-     "args.session_timeout,\n                            getattr(args, \"effort\", None))\n",
+     "args.session_timeout,\n                            getattr(args, \"effort\", None), "
+     "getattr(args, \"advisor\", None))\n",
      "        self.mirror_note(stamp, prior)\n"
      "        sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, args.session_timeout,\n"
-     "                            getattr(args, \"effort\", None))\n        self.loop_note(stamp)\n",
+     "                            getattr(args, \"effort\", None), getattr(args, \"advisor\", None))\n"
+     "        self.loop_note(stamp)\n",
      "E596: the file is written after the session it is for"),
     ("loop_note_not_written", "seed/founder/launch.py", "        (folder / LOOP_NOTE).write_bytes(data)\n", "        pass\n",
      "E596: the runs are read and never written"),
@@ -4025,10 +4047,10 @@ MUTANTS = [
     ("lessons_note_after_the_session", "seed/founder/launch.py",
      "        self.lessons_note(stamp, before)\n        self.loop_note(stamp)\n        self.mirror_note(stamp, prior)\n"
      "        sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, args.session_timeout,\n"
-     "                            getattr(args, \"effort\", None))\n",
+     "                            getattr(args, \"effort\", None), getattr(args, \"advisor\", None))\n",
      "        self.loop_note(stamp)\n        self.mirror_note(stamp, prior)\n"
      "        sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, args.session_timeout,\n"
-     "                            getattr(args, \"effort\", None))\n        self.lessons_note(stamp, before)\n",
+     "                            getattr(args, \"effort\", None), getattr(args, \"advisor\", None))\n        self.lessons_note(stamp, before)\n",
      "E610: the index is written after the session it is for"),
     ("lessons_failure_stops_the_cycle", "seed/founder/launch.py",
      "        except Exception as exc:  # no session is lost to the index; the text may carry a row's content\n",
@@ -4435,8 +4457,14 @@ MUTANTS = [
      "Türetilemeyen değer tahmin edilir", "E677: a value the mirror cannot derive is guessed"),
     # ---- seed epoch W: the measurement mirror, /work/logs/mirror.json (the owner's decision of 2026-11-19, E647)
     ("mirror_version_ignores_effort", MIRROR,
-     '(word(row.get("effort")) or "default") if "effort" in row else "unrecorded")', '"default")',
+     '(word(row.get("effort")) or "default") if "effort" in row else "unrecorded",', '"default",',
      "E647: two efforts of one model are one version; a success is carried across versions"),
+    ("mirror_version_ignores_advisor", MIRROR,
+     '(word(row.get("advisor")) or "none") if "advisor" in row else "unrecorded")', '"none")',
+     "owner 2026-12-02: a session with an advisor and one without are one version"),
+    ("mirror_advisor_guessed", MIRROR,
+     'if "advisor" in row else "unrecorded")', 'if "advisor" in row else "none")',
+     "owner 2026-12-02: a row from before the advisor was recorded is said to have had none"),
     ("mirror_median_is_the_mean", MIRROR, "round(statistics.median(g[\"minutes\"]), 1)",
      "round(statistics.mean(g[\"minutes\"]), 1)", "E647: one long session moves the typical session's minutes"),
     ("mirror_rejection_reasons_of_accepted", MIRROR, "            if verdict in REJECTED:\n", "            if True:\n",
@@ -4449,8 +4477,8 @@ MUTANTS = [
      "pass",
      "E647: a null cost per accepted change says no reason"),
     ("mirror_models_keep_the_oldest", MIRROR,
-     'models.sort(key=lambda m: (m["last_session"], m["model"], m["effort"]), reverse=True)',
-     'models.sort(key=lambda m: (m["last_session"], m["model"], m["effort"]))',
+     'models.sort(key=lambda m: (m["last_session"], m["model"], m["effort"], m["advisor"]), reverse=True)',
+     'models.sort(key=lambda m: (m["last_session"], m["model"], m["effort"], m["advisor"]))',
      "E647: past the cap the oldest model versions are kept, the current one left out"),
     ("mirror_newest_read_loses", MIRROR, 'if one["run"] is not None})', 'if one["run"] is not None and rid not in runs})',
      "E647: a run's first read (in progress) hides how it ended"),
@@ -4508,9 +4536,9 @@ MUTANTS = [
     ("mirror_note_after_the_session", "seed/founder/launch.py",
      "        self.mirror_note(stamp, prior)\n"
      "        sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, args.session_timeout,\n"
-     "                            getattr(args, \"effort\", None))\n",
+     "                            getattr(args, \"effort\", None), getattr(args, \"advisor\", None))\n",
      "        sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, args.session_timeout,\n"
-     "                            getattr(args, \"effort\", None))\n        self.mirror_note(stamp, prior)\n",
+     "                            getattr(args, \"effort\", None), getattr(args, \"advisor\", None))\n        self.mirror_note(stamp, prior)\n",
      "E647: the mirror is written after the session it is for"),
     ("mirror_note_not_written", "seed/founder/launch.py",
      "        (folder / MIRROR_NOTE).write_text(data, encoding=\"utf-8\")\n", "        pass\n",

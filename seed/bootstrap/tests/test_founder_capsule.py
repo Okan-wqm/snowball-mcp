@@ -59,6 +59,50 @@ class CapsuleArgvTest(unittest.TestCase):
         entry = (Path(self.launch.__file__).parent / "entrypoint.sh").read_text(encoding="utf-8")
         self.assertIn('${FOUNDER_EFFORT:+--effort "$FOUNDER_EFFORT"}', entry)
 
+    def test_an_advisor_reaches_the_cli_only_when_asked(self):  # founder_advisor_not_passed founder_advisor_not_used
+        """Owner 2026-12-02: the Founder writes on one model and consults another through the CLI's server-side
+        advisor tool. The launcher passes it as FOUNDER_ADVISOR and the entrypoint turns it into the CLI's --advisor;
+        without one, neither appears and the session has no advisor."""
+        self.assertNotIn("FOUNDER_ADVISOR", self.joined)
+        argv = self.pilot.capsule_argv("20261029T000000Z", "claude-opus-5-5", 200, 50, "medium", "claude-fable-5-2")
+        self.assertIn("FOUNDER_ADVISOR=claude-fable-5-2", argv)
+        self.assertIn("FOUNDER_EFFORT=medium", argv)  # the advisor never takes the effort's place
+        self.assertEqual(argv[argv.index("FOUNDER_ADVISOR=claude-fable-5-2") - 1], "-e")
+        self.assertLess(argv.index("FOUNDER_ADVISOR=claude-fable-5-2"), argv.index(self.launch.IMAGE))
+        self.assertNotIn("FOUNDER_ADVISOR", " ".join(
+            self.pilot.capsule_argv("20261029T000000Z", "claude-opus-5-5", 200, 50, "medium")))
+        entry = (Path(self.launch.__file__).parent / "entrypoint.sh").read_text(encoding="utf-8")
+        self.assertIn('\n  ${FOUNDER_ADVISOR:+--advisor "$FOUNDER_ADVISOR"} \\\n', entry)  # a line of its own
+        call = entry[entry.index('claude -p "$(cat /opt/founder/prompt.md)"'):entry.index("> \"/work/logs/session-")]
+        self.assertIn('--advisor "$FOUNDER_ADVISOR"', call)  # on the CLI's own command line, not a comment
+
+    def test_the_session_starts_the_capsule_with_its_effort_and_advisor(self):  # founder_session_drops_advisor
+        self.pilot.env_file.write_text("SECRET=1\n", encoding="utf-8")
+        started = []
+
+        def docker(*argv, **kw):
+            started.append(argv)
+            return subprocess.CompletedProcess(argv, 0, b"done\n", b"")
+        with mock.patch.object(self.launch, "run", side_effect=docker):
+            self.pilot.session("20261202T100000Z", "claude-opus-5-5", 1, 1, 60, "medium", "claude-fable-5-2")
+        argv = next(a for a in started if a[:2] == ("docker", "run"))
+        self.assertIn("FOUNDER_MODEL=claude-opus-5-5", argv)
+        self.assertIn("FOUNDER_EFFORT=medium", argv)
+        self.assertIn("FOUNDER_ADVISOR=claude-fable-5-2", argv)
+
+    def test_the_advisor_option_takes_one_model_word(self):  # founder_advisor_unchecked
+        parser = self.launch.build_parser()
+        self.assertIsNone(parser.parse_args([]).advisor)
+        self.assertEqual(parser.parse_args(["--advisor", "claude-fable-5-2"]).advisor, "claude-fable-5-2")
+        self.assertEqual(parser.parse_args(["--advisor", "fable"]).advisor, "fable")
+        for bad in ("", "claude fable", "Claude-Fable", "-x", "a;b", "x" * 64):
+            with self.subTest(value=bad), self.assertRaises(SystemExit),                     contextlib.redirect_stderr(io.StringIO()):
+                parser.parse_args([f"--advisor={bad}"])
+        args = parser.parse_args(["--model", "claude-opus-5-5", "--effort", "medium", "--advisor", "claude-fable-5-2"])
+        rerun = self.launch.rerun_argv(parser, args)
+        self.assertEqual(rerun[rerun.index("--advisor") + 1], "claude-fable-5-2")  # a resumed run keeps its advisor
+        self.assertNotIn("--advisor", self.launch.rerun_argv(parser, parser.parse_args([])))
+
     def mounts(self) -> dict[str, str]:
         out = {}
         for i, arg in enumerate(self.argv):
@@ -1293,7 +1337,7 @@ class CycleRecordTest(unittest.TestCase):
     """E313 and the debate's N4: every cycle's line names what its outcome is attributed to, every launcher start is a
     row of its own, and the open brain reports with their age reach the report (N1: a report with no reader)."""
 
-    def cycle(self, verdict_rival=None, sess=None, observed=None):
+    def cycle(self, verdict_rival=None, sess=None, observed=None, **options):
         launch = load_launch()
         before, after = "a" * 40, "b" * 40
         report = []
@@ -1322,6 +1366,7 @@ class CycleRecordTest(unittest.TestCase):
                 pass
 
             def session(self, *a):
+                self.session_args = a
                 return sess or {"exit": 0, "minutes": 1, "cli_version": "2.1.293", "model_served": "claude-opus-5-5",
                                 "timed_out": False}
 
@@ -1335,7 +1380,7 @@ class CycleRecordTest(unittest.TestCase):
         pilot.idle, pilot.seed = 0, before
         pilot.prompt_sha256, pilot.image_id = "p" * 64, "sha256:" + "i" * 64
         args = type("Args", (), dict(model="claude-opus-5-5", max_turns=1, budget_usd=1, session_timeout=1,
-                                     referee_timeout=1))
+                                     referee_timeout=1, **options))
         with mock.patch.object(launch, "say"):
             pilot.cycle(1, args)
         return pilot, json.loads(pilot.metrics.read_text(encoding="utf-8").splitlines()[-1]), "".join(report)
@@ -1353,6 +1398,13 @@ class CycleRecordTest(unittest.TestCase):
                                              "effort": "medium", "cli_version": "2.1.290"})
         self.assertEqual((m["cost_row"], m["reports_open"]), ("stub", 0))
         self.assertEqual(pilot.cost_calls, [(pilot.cost_calls[0][0], "b" * 40, "b" * 40)])  # after the referee's verdict
+        self.assertEqual((m["effort"], m["advisor"]), (None, None))  # none asked for: recorded as none, never absent
+
+    def test_the_advisor_asked_for_runs_the_session_and_is_on_the_cycles_line(self):
+        # founder_advisor_not_recorded founder_advisor_not_given_to_the_session
+        pilot, m, _ = self.cycle(effort="medium", advisor="claude-fable-5-2")
+        self.assertEqual((m["model"], m["effort"], m["advisor"]), ("claude-opus-5-5", "medium", "claude-fable-5-2"))
+        self.assertEqual(pilot.session_args[-2:], ("medium", "claude-fable-5-2"))
 
     def test_each_session_folder_gets_the_targets_note(self):  # targets_note_not_written operating_note_not_written
         """seed-049, E571: the cycle writes `targets.json` into the session's folder before the session starts;

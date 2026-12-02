@@ -10,7 +10,7 @@ One cycle:
   6. append what happened to <work>/pilot-log.md (the brain's open reports and their age, split by the referee's own
      rule into the operator's debt and the Founder's unconfirmed ones, `26l`, E694; and the brain's `wip/` branches that
      hold the Founder's memory or have fallen behind the last accepted head, E592) and one metrics line that names what
-     the cycle ran on (prompt, image, model, CLI, seed, rival configuration, target commit).
+     the cycle ran on (prompt, image, model, advisor, CLI, seed, rival configuration, target commit).
 
 Everything lives in one folder, <work> (the operator deletes it to remove the pilot):
   <work>/snowball-founder.env   the Founder's two secrets; written by the operator, never read by this script
@@ -1295,7 +1295,7 @@ class Pilot:
         return self.logs / stamp
 
     def capsule_argv(self, stamp: str, model: str, max_turns: int, budget_usd: int,
-                     effort: str | None = None) -> list[str]:
+                     effort: str | None = None, advisor: str | None = None) -> list[str]:
         def bind(src: Path, dst: str, ro: bool) -> list[str]:
             return ["--mount", f"type=bind,src={src},dst={dst}" + (",readonly" if ro else "")]
 
@@ -1314,12 +1314,14 @@ class Pilot:
                "-e", f"FOUNDER_MODEL={model}", "-e", f"FOUNDER_MAX_TURNS={max_turns}",
                "-e", f"FOUNDER_MAX_BUDGET_USD={budget_usd}",
                *(["-e", f"FOUNDER_EFFORT={effort}"] if effort else []),  # the CLI's --effort; none: its default
+               # the CLI's --advisor (owner 2026-12-02): the server-side advisor tool's model; none: no advisor
+               *(["-e", f"FOUNDER_ADVISOR={advisor}"] if advisor else []),
                IMAGE]
 
     def session(self, stamp: str, model: str, max_turns: int, budget_usd: int, timeout_s: int,
-                effort: str | None = None) -> dict:
+                effort: str | None = None, advisor: str | None = None) -> dict:
         self.session_logs(stamp).mkdir(parents=True, exist_ok=True)
-        cmd = self.capsule_argv(stamp, model, max_turns, budget_usd, effort)
+        cmd = self.capsule_argv(stamp, model, max_turns, budget_usd, effort, advisor)
         key_mark = mtime(self.env_file)  # a key changed from here on ends a usage-limit wait after the session (E722)
         started = time.monotonic()
         err = ""
@@ -1727,7 +1729,7 @@ class Pilot:
         self.loop_note(stamp)
         self.mirror_note(stamp, prior)
         sess = self.session(stamp, args.model, args.max_turns, args.budget_usd, args.session_timeout,
-                            getattr(args, "effort", None))
+                            getattr(args, "effort", None), getattr(args, "advisor", None))
         after = self.brain_head()
         rows_after = self.ledger_rows(after)
         new_rows = rows_after[len(rows_before):] if rows_after[:len(rows_before)] == rows_before else rows_after
@@ -1807,9 +1809,10 @@ class Pilot:
             "ledger_new": kinds, "api_error": sess.get("api_error"), "api_error_status": sess.get("api_error_status"),
             "subtype": sess.get("subtype"), "end": session_end(sess),
             # What the outcome is attributed to (E313): the launcher start's prompt and image, the model asked for and
-            # served, the CLI, the seed, the rival's configuration, the target commit, and whether time ran out (E340).
+            # served, the CLI, the seed, the rival's configuration, the target commit, and whether time ran out (E340);
+            # the advisor model asked for, null when none (owner 2026-12-02).
             "prompt_sha256": self.prompt_sha256, "image_id": self.image_id, "model": args.model,
-            "effort": getattr(args, "effort", None),
+            "effort": getattr(args, "effort", None), "advisor": getattr(args, "advisor", None),
             "cli_version": sess.get("cli_version"), "model_served": sess.get("model_served"), "seed_commit": self.seed,
             "spec_tohum_tree": seen["spec_tohum_tree"], "target_sha": seen["target_sha"],
             "rival_config": ({k: ((verdict or {}).get("rival") or {}).get(k) for k in RIVAL_CONFIG}
@@ -1854,6 +1857,14 @@ def mtime(path: Path) -> int | None:
         return None
 
 
+def advisor_model(value: str) -> str:
+    """An advisor model as the CLI's --advisor takes it: an alias or a model id, one word, never an empty or spaced
+    value that the entrypoint's `${FOUNDER_ADVISOR:+...}` would drop or split."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,62}", value):
+        raise argparse.ArgumentTypeError(f"not a model alias or id: {value!r}")
+    return value
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--work", type=Path, default=Path(r"F:\snowball-work"))
@@ -1864,6 +1875,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model", default="claude-opus-5-5")
     p.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"), default=None,
                    help="the Founder CLI's reasoning effort; omitted: the CLI's default")
+    p.add_argument("--advisor", type=advisor_model, default=None,
+                   help="the model of the Founder CLI's server-side advisor tool (owner 2026-12-02); omitted: none")
     p.add_argument("--max-turns", type=int, default=200)
     p.add_argument("--budget-usd", type=int, default=50, help="runaway brake per session, not a budget")
     p.add_argument("--session-timeout", type=int, default=3 * 3600)

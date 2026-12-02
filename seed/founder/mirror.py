@@ -289,8 +289,11 @@ def reason_kinds(row: dict) -> list[str]:
 def per_model(rows: list[dict], late: dict[str, dict]) -> dict:
     groups: dict[tuple, dict] = {}
     for row in rows:
+        # A version is the model, its effort and its advisor (owner 2026-12-02): a row from before the launcher recorded
+        # one says so, never a guess.
         key = (word(row.get("model_served")) or word(row.get("model")) or "unrecorded",
-               (word(row.get("effort")) or "default") if "effort" in row else "unrecorded")
+               (word(row.get("effort")) or "default") if "effort" in row else "unrecorded",
+               (word(row.get("advisor")) or "none") if "advisor" in row else "unrecorded")
         g = groups.setdefault(key, {"rows": [], "pushes": 0, "verdicts": Counter(), "late": Counter(), "unjudged": 0,
                                     "reasons": Counter(), "accepted": 0, "usd": [], "no_usd": 0, "minutes": [],
                                     "outages": 0})
@@ -320,7 +323,7 @@ def per_model(rows: list[dict], late: dict[str, dict]) -> dict:
         if number(row.get("minutes")) is not None:
             g["minutes"].append(number(row["minutes"]))
     models = []
-    for (model, effort), g in groups.items():
+    for (model, effort, advisor), g in groups.items():
         nulls = {}
         usd = round(sum(g["usd"]), 2) if g["usd"] else None
         if usd is None:
@@ -331,7 +334,8 @@ def per_model(rows: list[dict], late: dict[str, dict]) -> dict:
         minutes = round(statistics.median(g["minutes"]), 1) if g["minutes"] else None
         if minutes is None:
             nulls["median_session_minutes"] = "no row of this version carries minutes"
-        models.append({"model": model, "effort": effort, "first_session": g["rows"][0], "last_session": g["rows"][-1],
+        models.append({"model": model, "effort": effort, "advisor": advisor,
+                       "first_session": g["rows"][0], "last_session": g["rows"][-1],
                        "sessions": len(g["rows"]), "pushes": g["pushes"],
                        "verdicts": dict(g["verdicts"]), "verdicts_from_next_session": dict(g["late"]),
                        "pushes_without_verdict": g["unjudged"], "outages": g["outages"],
@@ -339,7 +343,7 @@ def per_model(rows: list[dict], late: dict[str, dict]) -> dict:
                        "accepted": g["accepted"], "founder_cli_usd": usd, "usd_label": USD_LABEL,
                        "sessions_with_usd": len(g["usd"]), "sessions_without_usd": g["no_usd"],
                        "founder_cli_usd_per_accepted": per, "median_session_minutes": minutes, "null_reasons": nulls})
-    models.sort(key=lambda m: (m["last_session"], m["model"], m["effort"]), reverse=True)
+    models.sort(key=lambda m: (m["last_session"], m["model"], m["effort"], m["advisor"]), reverse=True)
     window = f"{rows[0]['stamp']}..{rows[-1]['stamp']}" if rows else None
     return {"window": window, "models": models[:MODELS_MAX], "left_out": max(0, len(models) - MODELS_MAX)}
 

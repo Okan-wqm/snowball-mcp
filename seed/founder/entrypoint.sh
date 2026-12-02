@@ -6,7 +6,7 @@
 #   /work/target              read-only: the target clone (reading only; never run its code here)
 #   /work/logs                this session's own transcript folder (earlier sessions are not shown: memory is the ledger)
 # Environment: BRAIN_REPO (owner/name), BRAIN_SEED (the pilot's seed commit), FOUNDER_MODEL, FOUNDER_MAX_TURNS,
-# FOUNDER_MAX_BUDGET_USD.
+# FOUNDER_MAX_BUDGET_USD; optional FOUNDER_EFFORT and FOUNDER_ADVISOR (the advisor tool's model; none: no advisor).
 set -eu
 
 secret() { sed -n "s/^$1=//p" /run/secrets/founder.env | head -n 1 | tr -d '\r '; }
@@ -55,6 +55,7 @@ rc=0
 claude -p "$(cat /opt/founder/prompt.md)" \
   --model "${FOUNDER_MODEL:-claude-opus-5-5}" \
   ${FOUNDER_EFFORT:+--effort "$FOUNDER_EFFORT"} \
+  ${FOUNDER_ADVISOR:+--advisor "$FOUNDER_ADVISOR"} \
   --max-turns "${FOUNDER_MAX_TURNS:-200}" \
   --max-budget-usd "${FOUNDER_MAX_BUDGET_USD:-50}" \
   --setting-sources "" --no-session-persistence \

@@ -138,6 +138,19 @@ class PerModelTest(unittest.TestCase):
         self.assertEqual((m["verdicts"], m["verdicts_from_next_session"], m["pushes_without_verdict"], m["accepted"]),
                          ({}, {"accepted": 1}, 1, 1))
 
+    def test_an_advisor_is_part_of_the_version(self):  # mirror_version_ignores_advisor mirror_advisor_guessed
+        """Owner 2026-12-02: a session that consults an advisor model is another version than one that does not, and
+        a row from before the launcher recorded the advisor says so."""
+        w = Work()
+        old = cycle("20261101T010000Z")
+        w.rows(old, cycle("20261102T010000Z", advisor=None), cycle("20261103T010000Z", advisor="claude-fable-5-2"),
+               cycle("20261104T010000Z", advisor="claude-fable-5-2", cost_usd=4.0))
+        models = w.mirror()["per_model"]["models"]
+        self.assertEqual([(m["model"], m["effort"], m["advisor"], m["sessions"]) for m in models],
+                         [("claude-x", "medium", "claude-fable-5-2", 2), ("claude-x", "medium", "none", 1),
+                          ("claude-x", "medium", "unrecorded", 1)])
+        self.assertEqual(models[0]["founder_cli_usd"], 6.0)
+
     def test_an_unrecorded_model_or_effort_is_said_and_never_guessed(self):
         w = Work()
         old = cycle("20261101T010000Z")
